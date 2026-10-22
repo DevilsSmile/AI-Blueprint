@@ -7,6 +7,10 @@ import { withExecution, nativePaths } from './src/context.mjs';
 
 export async function main(args = process.argv.slice(2)) {
   const command = args[0];
+  if (command === 'dashboard' && args.includes('--help')) {
+    const dashboard = await import('./src/dashboard.mjs');
+    return dashboard.main(['--help']);
+  }
   if (command === 'migrate') {
     const options = {}, seen = new Set(); let root = fileURLToPath(new URL('../', import.meta.url));
     for (let index = 1; index < args.length; index++) {
@@ -37,7 +41,7 @@ export async function main(args = process.argv.slice(2)) {
     const { compact } = await import('./src/compact.mjs');
     const result = await withExecution(root, () => compact(root, options)); console.log(JSON.stringify(result, null, 2)); return 0;
   }
-  const engines = { changes: 'document-changes', retention: 'document-retention', records: 'document-governance-records', inspect: 'inspect-document-sync', index: 'update-document-index' };
+  const engines = { changes: 'document-changes', retention: 'document-retention', records: 'document-governance-records', inspect: 'inspect-document-sync', index: 'update-document-index', dashboard: 'dashboard' };
   if (Object.hasOwn(engines, command)) {
     let root = fileURLToPath(new URL('../', import.meta.url));
     const passed = args.slice(1), rootFlags = passed.filter(arg => arg === '--root');
@@ -54,7 +58,7 @@ export async function main(args = process.argv.slice(2)) {
     return withExecution(root, () => engine.main(clean), { selfGovernance });
   }
   if (command === '--help' || command === 'help') {
-    console.log('文档治理：init [--check] [--input JSON]；graph [--path 路径] [--self-governance]；status；changes／retention／records／inspect／index；compact／migrate 默认只读预览。均支持 --root。\n查看子工具协议后调用；只有明确授权才执行写入；确认清理后仍需最新指纹和依据。--self-governance 仅用于人类明确授权的自治理。'); return 0;
+    console.log('文档治理：init [--check] [--input JSON]；graph [--path 路径] [--self-governance]；status；changes／retention／records／inspect／index；dashboard update 更新汇总面板、dashboard view 仅定位已有HTML；compact／migrate 默认只读预览。均支持 --root。\n查看子工具协议后调用；只有明确授权才执行写入；确认清理后仍需最新指纹和依据。--self-governance 仅用于人类明确授权的自治理。'); return 0;
   }
   if (!['init', 'graph', 'status'].includes(command)) throw new Error('未知命令；请用 --help 查看统一入口。');
   let root = fileURLToPath(new URL('../', import.meta.url)), input, check = false, selfGovernance = false;

@@ -1,5 +1,5 @@
 import { checkpointPath, expandCheckpoint } from './checkpoint.mjs';
-import { validateBatch } from './document-governance-records.mjs';
+import { validateBatch, parseBatches } from './document-governance-records.mjs';
 import { locations, trackingScope, observationScope, context, managedPath } from './context.mjs';
 import { open, readdir, lstat } from 'node:fs/promises';
 import path from 'node:path';
@@ -272,8 +272,21 @@ export async function inspect(root, options = {}) {
     }
   }
   if (!sessions.count) add('refresh', 'participation-unknown', 'sessions', '未登记参与者，不能推断所有会话已同步');
+  // 汇总消费者可显式核对已存审查的直接依据版本；不沿引用递归，也不将依据加入被审正文。
+  // 普通 inspect 保持仅读取指定正文的协议；复用同一安全读取器及正文预算。
+  let reviewDependencies;
+  if (options.facts && options.reviewDependencies) {
+    const catalog = parseBatches(governance), targets = new Set(documents.map(d => d.path));
+    const paths = [...new Set(catalog.reviews.filter(r => r.recordProtocol === 1 && !catalog.superseded.includes(r.id)
+      && r.targets.some(t => targets.has(t.path))).flatMap(r => [...r.rules, r.task])
+      .filter(r => r.status === 'present').map(r => r.path))].sort();
+    for (const source of paths) if (!bodyReads.has(source)) await read(source, false);
+    reviewDependencies = { paths, complete: catalog.complete && paths.every(p => ['present', 'missing'].includes(bodyReads.get(p)?.status)),
+      interpretation: 'direct-version-inputs-only; not-audited-targets-or-semantic-review' };
+  }
   const facts = options.facts ? await buildFacts(root, documents, bodyReads, governance, { maxReferences: limits.maxReferences, inputs }) : null;
   if (facts) {
+    if (reviewDependencies) facts.coverage.reviewDependencies = reviewDependencies;
     facts.coverage.discoveryComplete = !discoveryLimited && !discoveryErrors.length;
     facts.coverage.bodyInputsComplete = !unchecked.length && documents.every(d => !['limit', 'error'].includes(d.actual.status));
     for (const item of facts.documents) if (['invalid', 'unsupported'].includes(item.declaration.status)) add('facts', 'declaration-invalid', item.path, item.declaration.errors);

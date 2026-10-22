@@ -102,6 +102,7 @@ scope 定义观察范围；execution.tracking 定义身份登记、索引和终�
 | changes | [变更、发布与同步](synchronization.md)；参数见 changes --help | 登记、发布分别获得对应授权 |
 | retention | [会话引用及变更历史保留](synchronization.md#9-会话引用与确认清理) | 实际已读才 ack；prune 默认只读 |
 | records | [治理批次留证](records.md) | 只记录实际事件，不执行正文处置 |
+| dashboard | [汇总数据面板](dashboard.md)：update生成，view只定位 | 更新只保存本地统计，不授予其他维护权限 |
 | inspect | [只读事实统计](statistics.md) | 输出不授权修复或刷新会话 |
 | index | 生成已配置范围的当前快照；--check 只读 | 实际更新不登记历史或发送 |
 | compact | [治理记录压实](retention.md) | 默认预览；确认清理及最新指纹后执行 |
