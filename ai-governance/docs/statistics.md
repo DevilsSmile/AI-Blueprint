@@ -18,9 +18,11 @@
 ```
 <!-- /document-metadata -->
 
+## 正文
+
 当前工具实现由 ai-governance 统一入口调用，旧 scripts 路径仅转发同一引擎。实际存储位置读取项目配置／status，不按来源项目目录猜测；当前项目真实数据是否迁移由重构记录单独说明。
 
-## 1. 用途与执行入口
+### 1. 用途与执行入口
 
 用户明确要求“文档统计”时，先沿用当前任务的路径或语义范围；必要时用目录和入口定位候选，不要求用户逐篇提供路径。范围完全不明时只补范围。此工具为内容、同步和未来生命周期治理提供同一份机械事实，不执行语义审核；菜单选择不授权登记、发布、消息、已读确认、真实清理或 Git。
 
@@ -36,7 +38,7 @@ node ai-governance/cli.mjs inspect --facts --discover --max-files 50
 
 本轮重构将共享文件操作、发现和 Markdown 解析归入 [ai-governance](../README.md)。上述旧入口继续提供登记／会话／治理证据视图；[新关系查询](operations.md)支持可移植初始化和项目适配，只读输出结构事实，不新建第二套历史。本文所称唯一 CLI 仅指本统计协议，所有分支共用项目上下文，真实迁移状态见项目适配。
 
-## 2. 范围、预算及只读保证
+### 2. 范围、预算及只读保证
 
 `--discover --facts` 按项目 scope 复用共享发现器，并核对索引及登记链已知旧路径。观察范围不自动扩展 execution.tracking、索引或登记身份。只给显式路径时不枚举全部正文。
 
@@ -49,7 +51,7 @@ node ai-governance/cli.mjs inspect --facts --discover --max-files 50
 
 输出只到 stdout，不创建报告、缓存、锁或治理批次。需要保存时由调用方按明确请求写入指定位置；不得重定向覆盖输入、唯一正文或同步状态。当前没有磁盘缓存，重复调用会重新核对输入。
 
-## 3. 输出来源与解释
+### 3. 输出来源与解释
 
 原 schemaVersion 1 报告及同步字段保留；`facts.schemaVersion` 为 1，接入检查点和项目上下文后 `facts.protocol` 为 3，第二批的 protocol 1 保留当时身份。来源由 `facts.sources` 指明，实际读取范围、预算、未读项和目录错误仍在 `scope`，统计覆盖在 `facts.coverage`。退出码继续为 0＝限定范围无发现，1＝有发现或未完整检查，2＝参数／输入错误；缺少同步元数据可使退出为 1，但不阻止已完成的正文事实采集。
 
@@ -68,7 +70,7 @@ node ai-governance/cli.mjs inspect --facts --discover --max-files 50
 
 引用解析覆盖常用行内 Markdown（含一层括号）、引用式／简写链接及有效声明中的真实定位。代码围栏、行内代码示例、未使用的链接定义不计；裸路径、HTML、复杂嵌套等不猜测，不承诺完整 CommonMark。图片、外部地址、无法解析和越界关系分别表达。存在性仅做安全路径及文件状态检查；不沿引用递归读取正文。只有目标也在实际读入范围时才检查其 ATX 标题／显式 a 锚点；Setext、复杂标题未完整支持时，缺失判断降为 not-checked。
 
-## 4. 治理记录接入边界
+### 4. 治理记录接入边界
 
 读取 `execution.paths.governanceDirectory 下的 <batchId>.json`，公共字段和职责沿用[治理规则](rules.md#82-批次协议与存放职责)。recordProtocol 1 使用与[记录工具](records.md)相同的完整字段、状态、关联、去重及替代链校验；旧核心结构仍按第二批约定作为参考读取，不自动回填 status 或升级完成。重复事件、损坏、不支持的批次、循环或未收敛分叉使 coverage 不完整，不能把未读部分当空。
 
@@ -76,7 +78,7 @@ node ai-governance/cli.mjs inspect --facts --discover --max-files 50
 
 这些判断仍是记录声明加版本关系，不证明 AI 理解、授权、消费者语义或处置正确。缺少治理记录时只说明枚举无记录，不推断从未审查。记录中的 reviewedAt 是实际执行者登记的时间，机器本轮读取不刷新它。写入能力与只读查询完全分开，统计不会调用记录工具写入。
 
-## 5. 指纹、异常与复用
+### 5. 指纹、异常与复用
 
 `inputFingerprint` 覆盖实际读取的正文／元数据状态和内容 hash、请求范围、候选、预算、发现范围、事实协议版本，以及事实模式已枚举目录清单和引用目标存在性。`facts.versioning.contentFingerprint` 仅定位已观察正文版本，不代替完整输入指纹。不同 scope 的指纹不能互作全局基线；未读取规则和消费者不在覆盖内，不用此指纹复用语义结论。
 
@@ -84,7 +86,7 @@ node ai-governance/cli.mjs inspect --facts --discover --max-files 50
 
 本工具不能证明正文过期、需求确认、功能实现、AI 实际阅读或可删除；此类判断继续由对应任务按风险和授权执行。真实验证及未完成部分见[本批记录](../../ai-document-next/plans/document-statistics-foundation-2026-10-22.md)。
 
-## 6. 项目上下文与检查点
+### 6. 项目上下文与检查点
 
 本协议使用 `node ai-governance/cli.mjs inspect --facts`，原生登记范围由 execution.tracking 指定，观察范围由 scope 指定；两者不同不自动扩展登记。旧项目当前范围属于项目适配，其他项目无需创建同名目录。初始化及轻量关系视图见[公共操作说明](operations.md)。
 
@@ -92,6 +94,6 @@ factsProtocol 3 的 sources 使用配置中的真实位置，governance.checkpoi
 
 默认被审范围排除 ai-governance，外部引用不沿链检查其正文；工具正常读取项目配置、检查点和必要元数据不属于自治理。明确授权自治理才使用 --self-governance，并继续尊重项目范围。
 
-## 7. 面向使用者的汇总视图
+### 7. 面向使用者的汇总视图
 
 需要目录数量、基线新增／原有及时间活动趋势时，通过[治理数据面板](dashboard.md)聚合本工具事实。面板只显示整体及目录数值，不列逐份文档；update明确采集，view只打开现有结果，不因浏览产生处理信号、审核时间或已读。指标及有界保留只在面板协议维护。

@@ -36,9 +36,11 @@
 ```
 <!-- /document-metadata -->
 
+## 正文
+
 本文维护当前 CLI 协议；架构目标和未实现能力见[架构](architecture.md)及[迁移说明](migration.md)，不能把计划中的命令作为可用命令调用。
 
-## 初始化
+### 初始化
 
 ```powershell
 node ai-governance/cli.mjs init --check
@@ -56,7 +58,7 @@ bindings.entries、authority、blueprintRoots、skillRoots 都是项目根相对
 
 相同输入重复 init 保持现有项目身份；不带 input 时复用已有配置。不同配置拒绝覆盖，显式维护项目适配后再查。并发初始化采用独占创建；已有配置不同则报告冲突，不增加另一个配置文件。
 
-## 查询
+### 查询
 
 ```powershell
 node ai-governance/cli.mjs status
@@ -70,7 +72,7 @@ node ai-governance/cli.mjs graph --path docs/example.md
 
 默认发现上限 10000 条目，正文 50 份／2 MiB，引用 5000 处，可在项目 limits 中调整。超限保持未覆盖；不能用上限代替 AI 任务的语义完成条件，也不测量实际模型额度。
 
-## 输出及解释
+### 输出及解释
 
 - documents：实际路径、hash、字节、声明状态、未审语义状态及已声明上游可达性。
 - relations：来源、位置、声明／解析依据、目标、存在性与已读取目标的锚点情况。
@@ -83,15 +85,7 @@ declared-route-to-root 仅表示声明及已观察边的结构可达；不证明
 
 退出 0 表示请求完成且配置范围内采集未超限；1 表示采集不完整；2 为参数、配置或执行错误。0 不表示内容合规，也不表示链接全部有效；实际缺陷从字段和 AI 核验判断。init 成功写配置但关系扫描不完整时可退出 1，重试沿用该配置。
 
-## 测试与限制
-
-```powershell
-node --test --experimental-test-isolation=none ai-governance/tests/framework.test.mjs
-```
-
-已实现同步、会话引用、统一留证、保留、压实及迁移分支；没有后台调度。原脚本仅是兼容入口，所有入口读取同一配置并调用同一引擎，不通过 graph 自动恢复、登记、发布或处理会话。
-
-## 执行上下文与统一分支
+### 执行上下文与统一分支
 
 scope 定义观察范围；execution.tracking 定义身份登记、索引和终态核对范围，未指定时沿用观察范围。execution.paths 可显式绑定存储，未指定时采用框架原生 data/views/runtime 位置。输出及状态路径不能互相重叠，不能写入 .git 等控制目录；已登记的历史路径按历史解析，不因当前范围变化失效。
 
@@ -109,3 +103,17 @@ scope 定义观察范围；execution.tracking 定义身份登记、索引和终�
 | migrate | [单一存储切换](migration.md#5-迁移命令与凭据) | 默认预览；明确暂停、切换授权和消费者依据 |
 
 参数路径均按目标项目根解析。CLI --self-governance 只在明确自治理授权范围内使用，不自行扩大 scope 或创建框架身份。格式、原始字段和实际语义分别核对；使用 --help 不执行维护。
+
+已实现同步、会话引用、统一留证、保留、压实及迁移分支；没有后台调度。原脚本仅是兼容入口，所有入口读取同一配置并调用同一引擎，不通过 graph 自动恢复、登记、发布或处理会话。
+
+## 检查
+
+<a id="测试与限制"></a>
+
+### 工具维护验证
+
+验证对象为本文的初始化、查询和执行上下文，测试入口如下。按实际改动选择验证并报告被测版本、执行范围、结果和未覆盖项；所选用例通过只证明对应覆盖，不代替真实项目初始化、迁移或业务验收。
+
+```powershell
+node --test --experimental-test-isolation=none ai-governance/tests/framework.test.mjs
+```
