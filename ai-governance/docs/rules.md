@@ -34,7 +34,7 @@
     "status": "已采用",
     "scope": "本文规则与记录协议；工具实现状态另见第1节",
     "evidence": [
-      "ai-document-next/plans/document-governance-rules-2026-10-22.md#1-范围与依据"
+      "ai-docs/05-records/documentation/document-governance-rules-2026-10-22.md#1-范围与依据"
     ]
   }
 }

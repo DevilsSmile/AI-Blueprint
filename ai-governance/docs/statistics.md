@@ -7,13 +7,33 @@
   "nature": "规范与方法",
   "subtype": "工具协议",
   "layer": "项目工作流",
-  "topics": ["文档治理", "只读统计"],
+  "topics": [
+    "文档治理",
+    "只读统计"
+  ],
   "responsibility": "维护共享文档事实视图的调用、来源、统计口径、限制和恢复方式",
   "scope": "inspect-document-sync 的 facts 视图；不代替同步协议或语义审核",
-  "upstream": [{"path": "ai-governance/docs/rules.md#10-统一统计与现有工具", "relation": "实现统一事实采集及只读查询的工具协议"}],
-  "owner": {"role": "文档统计工具维护职责", "policy": "ai-governance/docs/rules.md#6-维护责任与授权"},
-  "lifecycle": {"state": "维护中", "policy": "ai-governance/docs/rules.md#7-维护与退出"},
-  "adoption": {"status": "已采用", "scope": "本批只读统计调用及协议；不表示自动审核与处置已完成", "evidence": ["ai-document-next/plans/document-statistics-foundation-2026-10-22.md"]}
+  "upstream": [
+    {
+      "path": "ai-governance/docs/rules.md#10-统一统计与现有工具",
+      "relation": "实现统一事实采集及只读查询的工具协议"
+    }
+  ],
+  "owner": {
+    "role": "文档统计工具维护职责",
+    "policy": "ai-governance/docs/rules.md#6-维护责任与授权"
+  },
+  "lifecycle": {
+    "state": "维护中",
+    "policy": "ai-governance/docs/rules.md#7-维护与退出"
+  },
+  "adoption": {
+    "status": "已采用",
+    "scope": "本批只读统计调用及协议；不表示自动审核与处置已完成",
+    "evidence": [
+      "ai-docs/05-records/documentation/document-statistics-foundation-2026-10-22.md"
+    ]
+  }
 }
 ```
 <!-- /document-metadata -->
@@ -84,7 +104,7 @@ node ai-governance/cli.mjs inspect --facts --discover --max-files 50
 
 内容、目录、记录或存在性变化后重新运行，只消费仍适用的结果；更新解析协议时递增 factsProtocol。多文件读取不是事务快照，处置前仍核对实际输入。读取上限、目录错误、坏 JSON、未知版本、未读锚点均保留具体状态，能采集的其他事实继续完成；无效根目录或参数直接报错。不自动 resolve、重建基线、补造历史或重试写入。
 
-本工具不能证明正文过期、需求确认、功能实现、AI 实际阅读或可删除；此类判断继续由对应任务按风险和授权执行。真实验证及未完成部分见[本批记录](../../ai-document-next/plans/document-statistics-foundation-2026-10-22.md)。
+本工具不能证明正文过期、需求确认、功能实现、AI 实际阅读或可删除；此类判断继续由对应任务按风险和授权执行。真实验证及未完成部分见[本批记录](../../ai-docs/05-records/documentation/document-statistics-foundation-2026-10-22.md)。
 
 ### 6. 项目上下文与检查点
 

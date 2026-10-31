@@ -7,13 +7,34 @@
   "nature": "规范与方法",
   "subtype": "工具协议",
   "layer": "项目工作流",
-  "topics": ["文档治理", "处理信号", "审核记录"],
+  "topics": [
+    "文档治理",
+    "处理信号",
+    "审核记录"
+  ],
   "responsibility": "维护治理批次请求、完整结构校验、独立写入及覆盖推导协议",
   "scope": "只记录明确完成的处理、审查及处置证据，不执行正文处置或同步发布",
-  "upstream": [{"path": "ai-governance/docs/rules.md#82-批次协议与存放职责", "relation": "具体实现独立批次留证及核验协议"}],
-  "owner": {"role": "文档治理记录工具维护职责", "policy": "ai-governance/docs/rules.md#6-维护责任与授权"},
-  "lifecycle": {"state": "维护中", "policy": "ai-governance/docs/rules.md#7-维护与退出"},
-  "adoption": {"status": "已采用", "scope": "本工具调用及数据协议；不授权正文处置或历史改写", "evidence": ["ai-document-next/plans/document-governance-records-2026-10-22.md"]}
+  "upstream": [
+    {
+      "path": "ai-governance/docs/rules.md#82-批次协议与存放职责",
+      "relation": "具体实现独立批次留证及核验协议"
+    }
+  ],
+  "owner": {
+    "role": "文档治理记录工具维护职责",
+    "policy": "ai-governance/docs/rules.md#6-维护责任与授权"
+  },
+  "lifecycle": {
+    "state": "维护中",
+    "policy": "ai-governance/docs/rules.md#7-维护与退出"
+  },
+  "adoption": {
+    "status": "已采用",
+    "scope": "本工具调用及数据协议；不授权正文处置或历史改写",
+    "evidence": [
+      "ai-docs/05-records/documentation/document-governance-records-2026-10-22.md"
+    ]
+  }
 }
 ```
 <!-- /document-metadata -->
@@ -92,7 +113,7 @@ actions 的详细对象约定如下：
 
 信号保留原 ID、原快照和影响关系。后续 review 必须明确关联该信号，并核对其 targets／related 的当前版本、规则及任务；可针对处理后的新版本作裁定，不要求永远停在原 hash。所有相关对象核验充分且结果不矛盾时推导 verified；未知／部分为 needs-follow-up，未关联为 pending，冲突为 conflict，明确追加替代为 superseded。verified 只表示按记录声明和版本得到的核验状态，不删除信号或批准正文清理。
 
-实际核验时间仅在执行者完成相应审查并显式登记时产生；统计扫描、收到同步消息、创建正文、处理信号或菜单展示均不自动产生审查记录，也不更新同步 sessions。实装和试用范围见[本批建设记录](../../ai-document-next/plans/document-governance-records-2026-10-22.md)。
+实际核验时间仅在执行者完成相应审查并显式登记时产生；统计扫描、收到同步消息、创建正文、处理信号或菜单展示均不自动产生审查记录，也不更新同步 sessions。实装和试用范围见[本批建设记录](../../ai-docs/05-records/documentation/document-governance-records-2026-10-22.md)。
 
 ### 6. 检查点及记录退出
 
