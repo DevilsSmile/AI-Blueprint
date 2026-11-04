@@ -1,9 +1,9 @@
-import { locations, trackingScope, context } from './context.mjs';
+import { locations, indexScope, context } from './context.mjs';
 import { createHash } from 'node:crypto';
 import { lstat, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectDocumentPaths, ensureRoot, writeAtomic, readOptional, safePath, withPublishLock } from './document-sync-utils.mjs';
+import { collectDocumentPaths, writeAtomic, readOptional, safePath, withWriteLock } from './document-utils.mjs';
 
 // 使用 Node 内置模块生成元数据；不判断业务确认状态，不连接 Git 提交流程。
 const defaultRoot = fileURLToPath(new URL('../../', import.meta.url));
@@ -109,7 +109,7 @@ export async function buildIndex(root) {
     const title = content.replace(/^\uFEFF/, '').match(/^#\s+(.+?)(?:\s+#+)?\s*$/m)?.[1] ?? path.posix.basename(relativePath);
     documents.push({ name: title, path: relativePath, ...classify(relativePath), hash: createHash('sha256').update(content).digest('hex') });
   }
-  return { schemaVersion: 1, hashAlgorithm: 'sha256', normalization: 'UTF-8 文本仅将 CRLF 转为 LF；保留其余内容', scanScope: trackingScope(root), documents };
+  return { schemaVersion: 1, hashAlgorithm: 'sha256', normalization: 'UTF-8 文本仅将 CRLF 转为 LF；保留其余内容', scanScope: indexScope(root), documents };
 }
 
 function escapeMarkdown(value) {
@@ -118,7 +118,6 @@ function escapeMarkdown(value) {
 
 export function renderMarkdown(index) {
   const directory = path.posix.dirname(locations().indexMarkdownPath);
-  const guide = path.posix.relative(directory, locations().guidePath);
   const authorityPath = context()?.config.bindings.authority?.[0];
   const authority = authorityPath ? `[文档权威规则](${path.posix.relative(directory, authorityPath)})` : '项目明确绑定的权威规则（当前未绑定）';
   const lines = [
@@ -128,16 +127,15 @@ export function renderMarkdown(index) {
     '- 更新：`node ai-governance/cli.mjs index`。',
     '- 只读检查：`node ai-governance/cli.mjs index --check`；索引有差异时退出码为 1。',
     '- 按需在一批文档更新完成后运行；不绑定 Git 提交、暂存或提交整理。',
-    `- 逻辑变更登记与人工发布按 [文档变更协议](${guide}) 执行。`,
     '- 索引是运行脚本时的工作区快照，包含未提交文档；不会自动监听、发送提示或同步会话。',
     '- 索引可能过期；缺失或过期时可按需重新生成，或直接核对相关原文，不作为开发阻塞条件。',
     `- 分类依据路径及明确映射；收录不代表需求已确认、目标已实现或验证已通过，权威性以 ${authority} 为准。`,
     '- hash 只统一 CRLF/LF；不忽略正文空白。不记录时间、Git SHA 或每次运行的动态字段。',
-    '- 重命名在当前索引中按删除旧路径、新增新路径显示；保留窗口内映射与当前删除处置见变更日志。',
+    '- 重命名在当前索引中按删除旧路径、新增新路径显示；需要理解迁移或删除原因时按项目说明和 Git 记录核对。',
     '- JSON 与本文件是同一次生成的元数据输出；缺失元数据或文档名称、分类、hash 变化时才写入对应输出。', '',
     '## 收录范围', '',
     ...index.scanScope.map(scope => `- \`${scope}\`。`),
-    '- 排除生成索引与变更日志自身；不跟随目录或文件符号链接。当前不收录非 Markdown 记录、源码或仓库外资料。', '',
+    '- 排除生成索引自身；不跟随目录或文件符号链接。当前不收录非 Markdown 记录、源码或仓库外资料。', '',
     '## 文档目录', '',
     `共收录 **${index.documents.length}** 份文档。以下字段逐行展示，hash 保留完整值供精确比对。`, '',
   ];
@@ -187,7 +185,6 @@ async function mainUnlocked(args = process.argv.slice(2)) {
   if (!options) return 0;
   const { root, check } = options;
   const { indexJsonPath: jsonPath, indexMarkdownPath: markdownPath } = locations(root);
-  await ensureRoot(root);
   for (const relativePath of [jsonPath, markdownPath]) {
     const stats = await inspectIfPresent(await safePath(root, relativePath));
     if (stats && !stats.isFile()) throw new Error(`索引输出必须为普通文件：${relativePath}`);
@@ -226,4 +223,4 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   });
 }
 
-export async function main(args = process.argv.slice(2)) { return args.includes('--check') || args.includes('--help') ? mainUnlocked(args) : withPublishLock(context().root, () => mainUnlocked(args)); }
+export async function main(args = process.argv.slice(2)) { return args.includes('--check') || args.includes('--help') ? mainUnlocked(args) : withWriteLock(context().root, () => mainUnlocked(args)); }

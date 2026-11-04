@@ -1,11 +1,11 @@
 import { locations, context } from './context.mjs';
 import path from 'node:path';
 import { lstat } from 'node:fs/promises';
-import { hashText, relativePath, safePath } from './document-sync-utils.mjs';
+import { hashText, relativePath, safePath } from './document-utils.mjs';
 import { parseBatches, reviewCoverage, signalCoverage } from './document-governance-records.mjs';
 
 // 无 CLI、无写入；由现有巡检入口提供同一份正文、读取预算和输入指纹。
-export const factsProtocol = 3;
+export const factsProtocol = 4;
 import { declaration, references, headingIds, cycles } from './markdown.mjs';
 export { declaration, references } from './markdown.mjs';
 const hashes = /^[0-9a-f]{64}$/;
@@ -49,7 +49,7 @@ function governanceRecords(directory) {
 }
 
 export async function buildFacts(root, documents, reads, recordFiles, { maxReferences = 5000, inputs }) {
-  const { ledgerPath, pendingDirectory, indexJsonPath, governanceDirectory } = locations(root);
+  const { indexJsonPath, governanceDirectory } = locations(root);
   const relations = [], facts = [], targetCache = new Map(), anchors = new Map();
   const records = governanceRecords(recordFiles);
   const normalize = t => t.replace(/\r\n/g, '\n');
@@ -89,13 +89,12 @@ export async function buildFacts(root, documents, reads, recordFiles, { maxRefer
     if (read?.status === 'present') parsed = references(read.content, metadata, Math.max(0, maxReferences - relations.length));
     referencesLimited ||= parsed.truncated;
     for (const ref of parsed.refs) relations.push({ source: document.path, ...ref, ...await target(ref.raw, document.path, ref.rootRelative) });
-    const identities = new Set([...document.registered.heads, ...document.published.heads].map(h => h.documentId));
-    const matchesTarget = t => identities.size && t.documentId ? identities.has(t.documentId) : t.path === document.path;
+    const matchesTarget = t => t.path === document.path;
     const related = event => event.targets.some(matchesTarget);
-    const subject = { path: document.path, actual: document.actual, documentId: identities.size === 1 ? [...identities][0] : undefined };
+    const subject = { path: document.path, actual: document.actual };
     const reviewEntries = records.reviews.filter(related).map(review => ({ ...review,
       targetVersion: review.targets.find(matchesTarget)?.hash === document.actual.hash ? 'matches' : 'different-or-unknown',
-      identityBasis: identities.size && review.targets.find(matchesTarget)?.documentId ? 'document-id' : 'path-only',
+      identityBasis: 'path-and-content-hash',
       scopeInterpretation: 'recorded-claim-only', rulesRechecked: false,
       ...(review.recordProtocol === 1 ? { versionCoverage: reviewCoverage(review, subject, reads), superseded: records.superseded.includes(review.id) } : {}) }));
     const currentReviews = records.complete ? reviewEntries.filter(r => r.versionCoverage?.status === 'covered' && !r.superseded) : [];
@@ -110,7 +109,6 @@ export async function buildFacts(root, documents, reads, recordFiles, { maxRefer
       latestRecordedFullReviewAt: full.length ? full.map(r => r.reviewedAt).sort().at(-1) : null };
     });
     facts.push({ path: document.path, actual: document.actual, declaration: metadata,
-      tracking: { supported: document.trackedScope, index: document.index, published: document.published, registered: document.registered },
       reviewEvidence: { status: records.complete ? 'records-enumerated-not-semantic-proof' : 'unknown-coverage',
         records: reviewEntries, taskCoverage, fullDocumentReviews: currentReviews.map(r => ({ id: r.id, task: r.task.id, reviewedAt: r.reviewedAt })),
         conflictingTasks: [...new Set(currentReviews.map(r => r.task.id))].filter(task => new Set(currentReviews.filter(r => r.task.id === task).map(r => r.outcome)).size > 1) },
@@ -126,8 +124,7 @@ export async function buildFacts(root, documents, reads, recordFiles, { maxRefer
   });
   return { schemaVersion: 1, protocol: factsProtocol,
     sources: { bodies: 'current-workspace', declarations: 'top-document-metadata-block',
-      index: indexJsonPath, published: ledgerPath,
-      pending: pendingDirectory, governance: governanceDirectory },
+      index: indexJsonPath, governance: governanceDirectory },
     coverage: { bodies: documents.filter(d => d.actual.status === 'present').map(d => d.path), referencesLimited,
       referenceSyntax: 'inline-and-reference-markdown-plus-valid-declarations; no-bare-path-or-html-inference',
       governance: records.status, semanticReviewPerformed: false, readIsAcknowledgment: false },

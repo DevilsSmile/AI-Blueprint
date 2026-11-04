@@ -25,18 +25,12 @@
   },
   "execution": {
     "paths": {
-      "ledgerPath": "ai-document/document-change-log.json",
-      "logPath": "ai-document/document-change-log.md",
       "indexJsonPath": "ai-document/document-index.json",
       "indexMarkdownPath": "ai-document/document-index.md",
-      "captureDirectory": "ai-document/document-changes/captures",
-      "pendingDirectory": "ai-document/document-changes/pending",
-      "sessionDirectory": "ai-document/document-changes/sessions",
       "governanceDirectory": "ai-document-next/governance-records",
-      "publishLock": "ai-document/document-changes/publish.lock",
-      "guidePath": "ai-document/document-sync-guide.md"
+      "writeLock": "ai-governance/runtime/write.lock"
     },
-    "tracking": {
+    "indexScope": {
       "include": [
         "AGENTS.md",
         "README.md",

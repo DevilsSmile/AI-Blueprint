@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defaultRoot, hashText, relativePath, safePath, encodeJson, withPublishLock } from './document-sync-utils.mjs';
+import { defaultRoot, hashText, relativePath, safePath, encodeJson, withWriteLock } from './document-utils.mjs';
 
 export const governanceDirectory = 'ai-governance/data/events';
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
@@ -158,7 +158,7 @@ async function bounded(root, relative, max = 2 * 1024 * 1024) {
     require(size <= max, `输入超限：${relative}`); return buffer.subarray(0, size).toString('utf8');
   } finally { await handle.close(); }
 }
-export async function readBatches(root) {
+export async function readBatches(root, { allowLegacy = false } = {}) {
   const { governanceDirectory } = locations(root);
   const directory = await safePath(root, governanceDirectory);
   let entries;
@@ -170,7 +170,7 @@ export async function readBatches(root) {
     require(entry.isFile() && entry.name.endsWith('.json'), `未知治理记录条目：${relative}`);
     const raw = await bounded(root, relative, 8 * 1024 * 1024 - bytes); require(raw !== null, '记录读取期间消失');
     bytes += Buffer.byteLength(raw); const value = JSON.parse(raw);
-    require(value.recordProtocol === 1, '旧版／未知协议需按原证据核对，不自动升级或覆盖');
+    require(value.recordProtocol === 1 || (allowLegacy && value.recordProtocol === undefined), '旧版／未知协议需按原证据核对，不自动升级或覆盖');
     values.push({ relative, value, raw });
   }
   const checkpointRelative = checkpointPath(governanceDirectory);
@@ -195,7 +195,6 @@ async function checkCurrent(root, batch) {
 
   const resources = currentResources(batch), seen = new Map(); let total = 0;
   require(new Set(resources.map(r => r.path)).size <= 100, '单次最多核对 100 个明确正文');
-  let history;
   for (const r of resources) {
     if (!seen.has(r.path)) {
       const content = await bounded(root, r.path); total += content === null ? 0 : Buffer.byteLength(content);
@@ -203,22 +202,13 @@ async function checkCurrent(root, batch) {
       seen.set(r.path, content === null ? { status: 'missing', hash: null } : { status: 'present', hash: hashText(content) });
     }
     const actual = seen.get(r.path); require(actual.status === r.status && actual.hash === r.hash, `正文／规则版本已变化：${r.path}`);
-    if (r.documentId) {
-      history ??= await (await import('./document-changes.mjs')).history(root);
-      const heads = history.graph.heads.get(r.documentId);
-      require(heads?.size === 1, `身份未知或存在分叉：${r.documentId}`);
-      const head = [...heads.values()][0];
-      const matches = head.after ? r.status === 'present' && head.after.path === r.path && head.after.hash === r.hash
-        : r.status === 'missing' && [...head.before, ...(head.priorState ?? [])].some(s => s?.path === r.path);
-      require(matches && (!r.recordId || r.recordId === head.id), `身份／记录与当前版本不符：${r.path}`);
-    }
   }
   return hashText(canonical([...seen]));
 }
 
 export async function writeBatch(root, draft, options = {}) {
   return options.check ? recordBatch(root, draft, options)
-    : withPublishLock(root, () => recordBatch(root, draft, options), { waitMs: 2000 });
+    : withWriteLock(root, () => recordBatch(root, draft, options), { waitMs: 2000 });
 }
 async function recordBatch(root, draft, { check = false, publish = fs.link, checkpointHash } = {}) {
   const { governanceDirectory } = locations(root);
@@ -275,7 +265,7 @@ async function recordBatch(root, draft, { check = false, publish = fs.link, chec
   return { status: final.complete ? 'recorded' : 'recorded-with-conflict', path: relative, batchId: batch.batchId, inputFingerprint, errors: final.errors };
 }
 
-function sameTarget(a, b) { return a.documentId && b.documentId ? a.documentId === b.documentId : a.path === b.path; }
+function sameTarget(a, b) { return a.path === b.path; }
 export function reviewCoverage(review, document, reads) {
   const target = review.targets.find(r => sameTarget(r, { path: document.path, documentId: document.documentId }));
   const status = resource => {

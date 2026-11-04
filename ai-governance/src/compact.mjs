@@ -2,8 +2,7 @@ import { locations } from './context.mjs';
 import { readBatches, parseBatches, validateBatch } from './document-governance-records.mjs';
 import { checkpointPath, validateCheckpoint } from './checkpoint.mjs';
 import { encodeJson, hashText, readOptional, removeExact, writeAtomic } from './filesystem.mjs';
-import { withPublishLock } from './document-sync-utils.mjs';
-import { files } from './document-changes.mjs';
+import { withWriteLock } from './document-utils.mjs';
 
 const groups = ['signals', 'reviews', 'actions'];
 const clocks = { signals: 'processedAt', reviews: 'reviewedAt', actions: 'recordedAt' };
@@ -12,7 +11,6 @@ const require = (value, message) => { if (!value) throw new Error(message); };
 async function plan(root, { graceDays, now, pins, keepFiles, referenceReview }) {
   require(Number.isFinite(graceDays) && graceDays >= 0, '保留期必须为非负天数。');
   const paths = locations(root);
-  require(!(await files(root, paths.captureDirectory)).length && !(await files(root, paths.pendingDirectory)).length, '仍有捕获或待发布记录，不压实治理历史。');
   const catalog = await readBatches(root), parsed = parseBatches(catalog);
   require(parsed.complete, '治理记录损坏、分叉或不完整，保留现场。');
   const physical = catalog.values.filter(file => !file.virtual);
@@ -91,5 +89,5 @@ export async function compact(root, { graceDays = 7, now = new Date(), pins = []
     require(parseBatches(result).complete && !result.unfinishedRetirements.length, '输出部分完成，保留检查点，下一次预览恢复。');
     return { ...prepared.report, applied: true, checkpointHash: result.checkpointHash, referenceReview };
   };
-  return confirm ? withPublishLock(root, operation) : operation();
+  return confirm ? withWriteLock(root, operation) : operation();
 }

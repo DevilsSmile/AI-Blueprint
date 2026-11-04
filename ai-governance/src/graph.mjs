@@ -4,7 +4,7 @@ import { accepted, discover, isSelf } from './discovery.mjs';
 import { declaration, references, headingIds, cycles } from './markdown.mjs';
 import { safePath, relativePath, hashText, encodeJson } from './filesystem.mjs';
 
-async function boundedRead(root, source, budget) {
+export async function boundedRead(root, source, budget) {
   try {
     const file = await safePath(root, source);
     const handle = await open(file, 'r');
@@ -28,7 +28,7 @@ export async function buildGraph(root, config, options = {}) {
   const discovery = options.paths?.length ? null : await discover(root, config, options);
   const requested = [...new Set(options.paths?.length ? options.paths : discovery.paths)].sort();
   for (const source of requested) if (!accepted(source, config, options)) throw new Error(`路径被范围或自治理权限排除：${source}`);
-  const reads = new Map(), documents = [], relations = [], targetCache = new Map(), input = [];
+  const reads = options.reads ?? new Map(), documents = [], relations = [], targetCache = new Map(), input = [];
   let bytes = 0, files = 0, referencesLimited = false;
   for (const source of requested) {
     const read = files >= config.limits.maxFiles ? { status: 'limit' } : await boundedRead(root, source, config.limits.maxBytes - bytes);

@@ -17,40 +17,22 @@
 ```
 <!-- /document-metadata -->
 
-本目录是文档治理框架的新归属。框架提供方法、工具和任务执行基础；项目通过配置绑定范围、入口、权威和蓝图。被治理的需求、业务、设计及工程文档继续保留各自唯一正文，不移入本目录。
-
-默认不检查 `ai-governance/`，即使外部文档引用它也不沿链纳入。只有人类明确授权自治理，才使用相应范围及 `--self-governance`。正常读取配置、保存已授权结果、再生成视图、清理本次临时输出不属于自治理；授权过的历史清理仍须遵守原确认协议。
+框架只维护当前文档发现、索引、关系检查、治理证据与证据压实。文档正文仍在项目自己的唯一维护位置；没有独立文档版本台账、登记发布步骤或 HTML 数据面板。
 
 ## 当前能力
 
-- `init`：预览或创建项目配置，同时输出限定覆盖的初始关系网；不建立变更基线、不补造历史。
-- `graph`：复用共享发现器和 Markdown 解析，读取当前工作区并输出声明、引用、入链计数、闭环及声明上游可达性。默认只输出，不保存快照或审核时间。
-- `status`：读取项目配置并说明当前入口和限制。
-- `dashboard update`／`dashboard view`：[数值面板](docs/dashboard.md)按需采集或只打开已有HTML；目录和整体指标不展示逐份文档，首次基线与最近90次有效采集本地保留。
-- changes／retention／records／inspect／index：同一引擎下的登记、发布、留证、事实和索引；参数与数据位置由项目配置唯一指定。
-- compact：按明确替代关系、保留期和跨类型依赖预览或受权压实，使用固定位置检查点，不逐次保存快照。
-- migrate：只读预览及受权单一存储切换，保留原事件与未发布状态，失败可按凭据恢复。
+- init：预览或建立项目配置，不创建历史身份；graph：查询当前声明、引用和职责关系。
+- index：按索引范围更新固定 JSON／Markdown 快照；--check 只读。
+- inspect：按明确路径或动态发现读取当前正文；--facts 附加实际治理证据，--review-dependencies 核对直接判据版本。
+- records：校验当前路径、hash、规则与任务版本，追加真实信号、审查和处置证据。
+- compact：按明确替代及依赖关系预览或受权压实治理证据，不删除项目正文。
 
-完整方法与参数见[操作说明](docs/operations.md)，目标职责和保留机制见[架构](docs/architecture.md)，分批切换与恢复条件见[迁移说明](docs/migration.md)。当前项目采用及范围见[项目适配](project/README.md)，本批证据及未完成部分见[重构记录](reports/refactoring-2026-10-22.md)。
+完整参数见[操作说明](docs/operations.md)；[巡检清单](tasks/README.md)仅定位实际任务，展示不执行。
 
 ## 独立使用与移植
 
-只复制本文件、`cli.mjs`、`src/`、`docs/`、`templates/`、`tasks/` 和需要的 `tests/`（包含其 fixtures）；不要复制宿主 scripts 兼容适配器。不要复制来源项目的 `project/`、`data/`、`runtime/`、`views/` 或 `reports/`。本目录不存在的类别不要创建空目录。
+复制本文件、cli.mjs、src/、docs/、templates/、所需 tasks/ 和对应 tests/；不要复制来源项目 project/、data/、runtime/、views/、reports/。按目标事实准备模板，先运行 `node ai-governance/cli.mjs init --check`，获准后 init。首次不会复制项目身份或过去的审查状态。
 
-在目标项目根目录运行：
+默认不将 ai-governance 作为被审对象。正常读取配置及保存获准证据不属于自治理；显式审查框架仍须人类授权与 --self-governance。字段、数量、工具成功和索引存在均不证明正文正确、正式采用或 AI 已读。
 
-```powershell
-node ai-governance/cli.mjs init --check
-node ai-governance/cli.mjs init
-node ai-governance/cli.mjs graph
-```
-
-需要明确范围和依据时，以[初始化输入样例](templates/initialization.json)为起点，先修改为目标项目实际信息，再通过 `init --input <JSON路径> --check` 预览。不能照抄来源项目业务、身份、已读状态或历史验证。
-
-初始化即可得到覆盖明确的机械关系网；声明的合理性、实际吸收和保留价值由 AI 按任务核验。没有声明、没有权威绑定或没有历史分别保持未知，不能因为初始化成功认定全部文档已治理。
-
-## 任务与完整规则
-
-[巡检清单](tasks/README.md)定位4项只读配置；[巡检方法](docs/inspection.md)维护共同流程，[治理规则](docs/rules.md)维护创建声明与生命周期，[变更协议](docs/synchronization.md)维护登记、发布与历史保留，[留证协议](docs/records.md)和[保留协议](docs/retention.md)各维护自身执行条件。分支消费同一事实基础，不另建历史库。
-
-复制后的来源元数据仅解释框架来历，不代表目标项目采用；初始化绑定目标项目的有效入口和上游，缺失保持未知，不要求目标项目复制来源目录。
+[架构](docs/architecture.md)、[规则](docs/rules.md)、[巡检方法](docs/inspection.md)、[统计](docs/statistics.md)、[留证](docs/records.md)及[证据保留](docs/retention.md)分别承担唯一正文。当地采用以[项目适配](project/README.md)和真实证据为准。
