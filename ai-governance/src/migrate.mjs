@@ -30,7 +30,7 @@ async function prepare(root) {
   await add(from.indexJsonPath, to.indexJsonPath);
   await add(from.indexMarkdownPath, to.indexMarkdownPath);
   const counts = {};
-  for (const name of ['captureDirectory', 'pendingDirectory', 'sessionDirectory', 'governanceDirectory']) {
+  for (const name of ['captureDirectory', 'pendingDirectory', 'governanceDirectory']) {
     const collection = await files(root, from[name]); counts[name] = collection.length;
     for (const file of collection) entries.push({ source: file.relative, destination: `${to[name]}/${path.posix.basename(file.relative)}`, raw: file.raw, content: file.raw });
   }

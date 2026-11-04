@@ -118,7 +118,7 @@ export async function updateDashboard(root, { maxFiles = 1000, maxBytes = 16 * 1
     const { config } = context(root);
     const paths = context(root).execution.paths;
     for (const output of Object.values(dashboardPaths)) require(!Object.values(paths).includes(output)
-      && !['captureDirectory', 'pendingDirectory', 'sessionDirectory', 'governanceDirectory'].some(k => output.startsWith(paths[k] + '/')),
+      && !['captureDirectory', 'pendingDirectory', 'governanceDirectory'].some(k => output.startsWith(paths[k] + '/')),
     '面板固定输出与现有执行存储冲突，未写入。');
     const report = await inspect(root, { facts: true, discover: true, reviewDependencies: true, maxFiles, maxBytes, maxDiscoveryEntries: config.limits.maxEntries, maxReferences: config.limits.maxReferences });
     require(report.scope.metadataComplete && report.facts.coverage.discoveryComplete && report.facts.coverage.bodyInputsComplete && report.facts.coverage.reviewDependencies.complete,

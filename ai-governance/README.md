@@ -27,7 +27,7 @@
 - `graph`：复用共享发现器和 Markdown 解析，读取当前工作区并输出声明、引用、入链计数、闭环及声明上游可达性。默认只输出，不保存快照或审核时间。
 - `status`：读取项目配置并说明当前入口和限制。
 - `dashboard update`／`dashboard view`：[数值面板](docs/dashboard.md)按需采集或只打开已有HTML；目录和整体指标不展示逐份文档，首次基线与最近90次有效采集本地保留。
-- changes／retention／records／inspect／index：同一引擎下的登记、发布、会话基线、留证、事实和索引；参数与数据位置由项目配置唯一指定。
+- changes／retention／records／inspect／index：同一引擎下的登记、发布、留证、事实和索引；参数与数据位置由项目配置唯一指定。
 - compact：按明确替代关系、保留期和跨类型依赖预览或受权压实，使用固定位置检查点，不逐次保存快照。
 - migrate：只读预览及受权单一存储切换，保留原事件与未发布状态，失败可按凭据恢复。
 
@@ -51,6 +51,6 @@ node ai-governance/cli.mjs graph
 
 ## 任务与完整规则
 
-[巡检清单](tasks/README.md)仅定位3项只读配置；[巡检方法](docs/inspection.md)维护共同流程，[治理规则](docs/rules.md)维护创建声明与生命周期，[同步协议](docs/synchronization.md)维护发布、提示与实际已读，[留证协议](docs/records.md)和[保留协议](docs/retention.md)各维护自身执行条件。分支消费同一事实基础，不另建历史库。
+[巡检清单](tasks/README.md)定位4项只读配置；[巡检方法](docs/inspection.md)维护共同流程，[治理规则](docs/rules.md)维护创建声明与生命周期，[变更协议](docs/synchronization.md)维护登记、发布与历史保留，[留证协议](docs/records.md)和[保留协议](docs/retention.md)各维护自身执行条件。分支消费同一事实基础，不另建历史库。
 
 复制后的来源元数据仅解释框架来历，不代表目标项目采用；初始化绑定目标项目的有效入口和上游，缺失保持未知，不要求目标项目复制来源目录。

@@ -152,7 +152,7 @@ export function renderLog(ledger) {
     '- 启用基线和变更元数据不表示会话已经阅读正文、需求已确认或验证通过。',
     '- 最新登记的逻辑变更在上；前驱 ID 决定链关系，时间仅用于展示和保留期，不判断内容版本。',
     '- 旧记录的迁移观察时间不代表实际修改时间；保留边界之外按最小相关范围重读。',
-    `- 同步流程与授权边界见 [文档同步规范](${guide})。`, '',
+    `- 登记发布与授权边界见 [文档变更协议](${guide})。`, '',
   ];
   const escape = value => String(value).replace(/[\\`*_[\]<>]/g, '\\$&').replace(/\r?\n/g, ' ');
   for (const baseline of [false, true]) {
@@ -168,7 +168,6 @@ export function renderLog(ledger) {
         `- 记录类型：${record.kind}`,
         `- 登记时间：${record.registeredAt ?? '旧记录未保存'}`,
         `- 迁移观察时间：${record.firstObservedAt ?? ledger.observedAt?.[record.id] ?? '不适用'}`,
-        `- 引用会话 ID 集合：${(ledger.references?.[record.id] ?? []).map(escape).join('、') || '空（仅统计已登记范围）'}`,
         `- 执行会话：${escape(record.session)}`,
         `- 前驱记录 ID：${record.parents.join('、') || '无'}`);
       record.before.forEach((before, index) => {
@@ -411,8 +410,12 @@ export async function merge(root, check = false) {
     await verifyCurrent(root, value.graph);
     const published = new Set(value.ledger.records.map(item => item.id));
     const added = value.graph.ordered.filter(item => !published.has(item.id));
-    const { decorateLedger } = await import('./document-retention.mjs');
-    const next = await decorateLedger(root, { ...value.ledger, records: [...value.ledger.records, ...added] }, !check);
+    const observedAt = { ...value.ledger.observedAt };
+    if (!check) for (const item of value.ledger.records) {
+      if (!item.registeredAt && !item.firstObservedAt && !observedAt[item.id]) observedAt[item.id] = new Date().toISOString();
+    }
+    const next = { ...value.ledger, records: [...value.ledger.records, ...added], observedAt };
+    delete next.references;
     const json = encodeJson(next);
     const markdown = renderLog(next);
     if (check) {

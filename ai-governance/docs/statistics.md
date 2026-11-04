@@ -12,7 +12,7 @@
     "只读统计"
   ],
   "responsibility": "维护共享文档事实视图的调用、来源、统计口径、限制和恢复方式",
-  "scope": "inspect-document-sync 的 facts 视图；不代替同步协议或语义审核",
+  "scope": "inspect-document-sync 的 facts 视图；不代替变更协议或语义审核",
   "upstream": [
     {
       "path": "ai-governance/docs/rules.md#10-统一统计与现有工具",
@@ -44,7 +44,7 @@
 
 ### 1. 用途与执行入口
 
-用户明确要求“文档统计”时，先沿用当前任务的路径或语义范围；必要时用目录和入口定位候选，不要求用户逐篇提供路径。范围完全不明时只补范围。此工具为内容、同步和未来生命周期治理提供同一份机械事实，不执行语义审核；菜单选择不授权登记、发布、消息、已读确认、真实清理或 Git。
+用户明确要求“文档统计”时，先沿用当前任务的路径或语义范围；必要时用目录和入口定位候选，不要求用户逐篇提供路径。范围完全不明时只补范围。此工具为内容、登记发布和生命周期治理提供同一份机械事实，不执行语义审核；菜单选择不授权登记、发布、消息、真实清理或 Git。
 
 统一 CLI 的 inspect 分支调用 [inspect-document-sync.mjs](../src/inspect-document-sync.mjs)，[document-facts.mjs](../src/document-facts.mjs)只供内部复用，没有另一套 CLI。默认根目录为脚本所在仓库；不需要安装依赖。
 
@@ -54,7 +54,7 @@ node ai-governance/cli.mjs inspect --facts --path <本批正文路径> --path <�
 node ai-governance/cli.mjs inspect --facts --discover --max-files 50
 ```
 
-`--path` 可重复，`--candidate` 沿用原候选标记。`--facts` 单独不能执行，必须有明确路径／候选或 `--discover`；没有该选项时保留原同步报告，不读取治理批次。工具参数以本协议及 `--help` 为准，管家不复制参数。
+`--path` 可重复，`--candidate` 沿用原候选标记。`--facts` 单独不能执行，必须有明确路径／候选或 `--discover`；没有该选项时保留登记发布报告，不读取治理批次。工具参数以本协议及 `--help` 为准，管家不复制参数。
 
 本轮重构将共享文件操作、发现和 Markdown 解析归入 [ai-governance](../README.md)。上述旧入口继续提供登记／会话／治理证据视图；[新关系查询](operations.md)支持可移植初始化和项目适配，只读输出结构事实，不新建第二套历史。本文所称唯一 CLI 仅指本统计协议，所有分支共用项目上下文，真实迁移状态见项目适配。
 
@@ -69,11 +69,11 @@ node ai-governance/cli.mjs inspect --facts --discover --max-files 50
 - 事实模式发现目录默认最多处理 10000 个条目，`--max-discovery-entries` 可调整；目录内容本身由文件系统一次枚举。无 facts 的原发现模式不改变原行为。
 - 默认最多提取 5000 处引用，`--max-references` 可调整。超过时标明 referencesLimited，计数只代表已提取部分。发现明细沿用最多 200 条及完整类别计数。
 
-输出只到 stdout，不创建报告、缓存、锁或治理批次。需要保存时由调用方按明确请求写入指定位置；不得重定向覆盖输入、唯一正文或同步状态。当前没有磁盘缓存，重复调用会重新核对输入。
+输出只到 stdout，不创建报告、缓存、锁或治理批次。需要保存时由调用方按明确请求写入指定位置；不得重定向覆盖输入、唯一正文或执行状态。当前没有磁盘缓存，重复调用会重新核对输入。
 
 ### 3. 输出来源与解释
 
-原 schemaVersion 1 报告及同步字段保留；`facts.schemaVersion` 为 1，接入检查点和项目上下文后 `facts.protocol` 为 3，第二批的 protocol 1 保留当时身份。来源由 `facts.sources` 指明，实际读取范围、预算、未读项和目录错误仍在 `scope`，统计覆盖在 `facts.coverage`。退出码继续为 0＝限定范围无发现，1＝有发现或未完整检查，2＝参数／输入错误；缺少同步元数据可使退出为 1，但不阻止已完成的正文事实采集。
+报告沿用 schemaVersion 1；会话状态相关字段已退出；`facts.schemaVersion` 为 1，接入检查点和项目上下文后 `facts.protocol` 为 3，第二批的 protocol 1 保留当时身份。来源由 `facts.sources` 指明，实际读取范围、预算、未读项和目录错误仍在 `scope`，统计覆盖在 `facts.coverage`。退出码继续为 0＝限定范围无发现，1＝有发现或未完整检查，2＝参数／输入错误；缺少登记元数据可使退出为 1，但不阻止已完成的正文事实采集。
 
 | 字段 | 事实及限制 |
 | --- | --- |
@@ -110,7 +110,7 @@ node ai-governance/cli.mjs inspect --facts --discover --max-files 50
 
 本协议使用 `node ai-governance/cli.mjs inspect --facts`，原生登记范围由 execution.tracking 指定，观察范围由 scope 指定；两者不同不自动扩展登记。旧项目当前范围属于项目适配，其他项目无需创建同名目录。初始化及轻量关系视图见[公共操作说明](operations.md)。
 
-factsProtocol 3 的 sources 使用配置中的真实位置，governance.checkpointHash 给出已读检查点指纹；未建立时为 null。事件来自独立批次和保留检查点的统一视图，不重复计数已接管但尚未回收的旧载体。坏检查点、缺失依赖、变化的待回收文件会保持未知或冲突，不用原文件假装完整。机器扫描不刷新审核时间或会话基线。
+factsProtocol 3 的 sources 使用配置中的真实位置，governance.checkpointHash 给出已读检查点指纹；未建立时为 null。事件来自独立批次和保留检查点的统一视图，不重复计数已接管但尚未回收的旧载体。坏检查点、缺失依赖、变化的待回收文件会保持未知或冲突，不用原文件假装完整。机器扫描不刷新审核时间。
 
 默认被审范围排除 ai-governance，外部引用不沿链检查其正文；工具正常读取项目配置、检查点和必要元数据不属于自治理。明确授权自治理才使用 --self-governance，并继续尊重项目范围。
 

@@ -93,8 +93,8 @@ scope 定义观察范围；execution.tracking 定义身份登记、索引和终�
 
 | 分支 | 用途及唯一协议 | 权限 |
 | --- | --- | --- |
-| changes | [变更、发布与同步](synchronization.md)；参数见 changes --help | 登记、发布分别获得对应授权 |
-| retention | [会话引用及变更历史保留](synchronization.md#9-会话引用与确认清理) | 实际已读才 ack；prune 默认只读 |
+| changes | [变更登记与发布](synchronization.md)；参数见 changes --help | 登记、发布分别获得对应授权 |
+| retention | [变更历史保留](synchronization.md#9-历史保留与确认清理) | 治理证据保护；prune 默认只读 |
 | records | [治理批次留证](records.md) | 只记录实际事件，不执行正文处置 |
 | dashboard | [汇总数据面板](dashboard.md)：update生成，view只定位 | 更新只保存本地统计，不授予其他维护权限 |
 | inspect | [只读事实统计](statistics.md) | 输出不授权修复或刷新会话 |
@@ -104,7 +104,7 @@ scope 定义观察范围；execution.tracking 定义身份登记、索引和终�
 
 参数路径均按目标项目根解析。CLI --self-governance 只在明确自治理授权范围内使用，不自行扩大 scope 或创建框架身份。格式、原始字段和实际语义分别核对；使用 --help 不执行维护。
 
-已实现同步、会话引用、统一留证、保留、压实及迁移分支；没有后台调度。原脚本仅是兼容入口，所有入口读取同一配置并调用同一引擎，不通过 graph 自动恢复、登记、发布或处理会话。
+已实现登记发布、统一留证、保留、压实及迁移分支；没有后台调度。原脚本仅是兼容入口，所有入口读取同一配置并调用同一引擎，不通过 graph 自动恢复、登记或发布。
 
 ## 检查
 

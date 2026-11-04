@@ -44,7 +44,7 @@ export function managedPath(root, value) {
   historicalPath(value);
   const current = context(root), scope = current.execution.tracking, paths = current.execution.paths;
   if (value.startsWith('ai-governance/') && !current.selfGovernance) throw new Error('默认排除 ai-governance，须明确授权自治理。');
-  if (['ledgerPath', 'logPath', 'indexJsonPath', 'indexMarkdownPath', 'publishLock'].some(key => paths[key] === value) || ['captureDirectory', 'pendingDirectory', 'sessionDirectory', 'governanceDirectory'].some(key => value.startsWith(paths[key] + '/'))
+  if (['ledgerPath', 'logPath', 'indexJsonPath', 'indexMarkdownPath', 'publishLock'].some(key => paths[key] === value) || ['captureDirectory', 'pendingDirectory', 'governanceDirectory'].some(key => value.startsWith(paths[key] + '/'))
     || !scope.include.some(glob => matches(value, glob)) || scope.exclude.some(glob => matches(value, glob))) throw new Error(`路径不属于正文收录范围：${value}`);
   return value;
 }

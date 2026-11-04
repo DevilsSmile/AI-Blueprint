@@ -20,7 +20,7 @@ export async function collectDocumentPaths(root, options = {}) {
   const scope = options.includeBlueprint ? current.config.scope : current.execution.tracking;
   const result = await discover(root, { scope: { include: scope.include,
     exclude: [...scope.exclude, paths.logPath, paths.indexMarkdownPath,
-      ...['captureDirectory', 'pendingDirectory', 'sessionDirectory', 'governanceDirectory'].map(key => paths[key] + '/**')] },
+      ...['captureDirectory', 'pendingDirectory', 'governanceDirectory'].map(key => paths[key] + '/**')] },
     limits: { maxEntries: options.maxEntries ?? Number.MAX_SAFE_INTEGER } }, { selfGovernance: current.selfGovernance });
   for (const [relative, entries] of result.inputs) if (Array.isArray(entries)) options.onDirectory?.(relative, entries);
   if (result.limited) options.onLimit?.('scope');

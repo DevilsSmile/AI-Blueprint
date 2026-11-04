@@ -27,7 +27,7 @@ const defaults = { maxFiles: 50, maxBytes: 2 * 1024 * 1024, maxMetadataFiles: 10
 function bodyPath(value) {
   relativePath(value);
   if (value.startsWith('ai-governance/') && !context()?.selfGovernance) throw new Error('默认不检查 ai-governance，须明确授权自治理。');
-  if (!value.endsWith('.md') || [locations().indexMarkdownPath, locations().logPath].includes(value) || ['captureDirectory','pendingDirectory','sessionDirectory','governanceDirectory'].some(key=>value.startsWith(locations()[key]+'/'))) {
+  if (!value.endsWith('.md') || [locations().indexMarkdownPath, locations().logPath].includes(value) || ['captureDirectory','pendingDirectory','governanceDirectory'].some(key=>value.startsWith(locations()[key]+'/'))) {
     throw new Error(`只接受明确的正文 Markdown 路径，不接受生成物、执行状态或 review-log.json：${value}`);
   }
   return value;
@@ -39,8 +39,7 @@ function positive(value, name) {
 }
 
 export async function inspect(root, options = {}) {
-  const { ledgerPath, pendingDirectory, captureDirectory, indexJsonPath, governanceDirectory, sessionDirectory } = locations(root);
-  const sessionsDirectory = sessionDirectory;
+  const { ledgerPath, pendingDirectory, captureDirectory, indexJsonPath, governanceDirectory } = locations(root);
   const documentScanScope = trackingScope(root), statisticsScanScope = observationScope(root);
   const limits = { ...defaults, ...options };
   for (const key of Object.keys(defaults)) positive(limits[key], key);
@@ -143,7 +142,6 @@ export async function inspect(root, options = {}) {
   const index = await json(indexJsonPath);
   const pending = await directory(pendingDirectory);
   const captures = await directory(captureDirectory);
-  const sessions = await directory(sessionsDirectory);
   let governance = options.facts ? { ...await directory(governanceDirectory), directory: governanceDirectory } : null;
   if (governance) {
     const checkpointRelative = checkpointPath(governanceDirectory), checkpoint = await json(checkpointRelative);
@@ -244,34 +242,6 @@ export async function inspect(root, options = {}) {
   const unchecked = requested.slice(limits.maxFiles);
   if (unchecked.length) add('conflict', 'body-count-limit', 'scope', { unchecked });
 
-  const related = new Set(documents.flatMap(document => [...document.published.heads, ...document.registered.heads].map(head => head.documentId)));
-  const sessionStates = [];
-  for (const file of sessions.values) {
-    const value = file.value;
-    const valid = value && value.schemaVersion === 1 && typeof value.session === 'string' && value.session.trim()
-      && file.relative === `${sessionsDirectory}/${hashText(value.session)}.json`
-      && value.scope && typeof value.scope === 'object' && !Array.isArray(value.scope)
-      && value.blocked && typeof value.blocked === 'object' && !Array.isArray(value.blocked);
-    if (!valid) { add('conflict', 'invalid-session', file.relative, '会话状态不能使用，不自动重建基线'); continue; }
-    for (const documentId of Object.keys(value.blocked)) if (!Object.hasOwn(value.scope, documentId)) add('conflict', 'invalid-session-block', file.relative, documentId);
-    for (const [documentId, baseline] of Object.entries(value.scope)) {
-      const record = baseline && published?.byId.get(baseline.recordId);
-      const validBaseline = baseline === null || (record?.documentId === documentId && isDeepStrictEqual(record.after, baseline.state));
-      if (!validBaseline || !published?.heads.has(documentId)) add('conflict', 'unverifiable-session', value.session, documentId);
-      if (!related.has(documentId)) continue;
-      const heads = combined?.heads.get(documentId);
-      const head = heads?.size === 1 ? [...heads.values()][0] : null;
-      const observed = documents.filter(document => document.registered.heads.some(item => item.documentId === documentId));
-      const consistent = observed.every(document => document.registered.status === 'match' || document.registered.status === 'known-deleted');
-      const status = !validBaseline || !published?.heads.has(documentId) ? 'unverifiable'
-        : value.blocked[documentId] ? 'blocked' : baseline === null ? 'unknown'
-          : !head ? 'history-unavailable' : baseline.recordId !== head.id ? 'needs-refresh'
-            : !consistent ? 'body-differs' : 'at-registered-head';
-      sessionStates.push({ session: value.session, documentId, status, recordId: baseline?.recordId ?? null });
-      if (status !== 'at-registered-head') add('refresh', status, value.session, { documentId });
-    }
-  }
-  if (!sessions.count) add('refresh', 'participation-unknown', 'sessions', '未登记参与者，不能推断所有会话已同步');
   // 汇总消费者可显式核对已存审查的直接依据版本；不沿引用递归，也不将依据加入被审正文。
   // 普通 inspect 保持仅读取指定正文的协议；复用同一安全读取器及正文预算。
   let reviewDependencies;
@@ -294,23 +264,23 @@ export async function inspect(root, options = {}) {
     if (facts.coverage.referencesLimited) add('facts', 'reference-limit', 'scope', '引用达到上限，关系与计数仅覆盖已提取部分');
     inputs.push(['facts-protocol', factsProtocol]);
   }
-  const metadataComplete = !!published && !!combined && !!indexDocuments && pending.complete && captures.complete && sessions.complete && (!governance || governance.complete && facts.governance.complete);
+  const metadataComplete = !!published && !!combined && !!indexDocuments && pending.complete && captures.complete && (!governance || governance.complete && facts.governance.complete);
   const limited = discoveryLimited || discoveryErrors.length > 0 || unchecked.length > 0 || documents.some(document => ['error', 'limit'].includes(document.actual.status)) || !!facts?.coverage.referencesLimited;
   const blockers = [...blockerCodes];
   const report = {
-    schemaVersion: 1, mode: 'read-only',
+    schemaVersion: 1, protocol: 3, mode: 'read-only',
     scope: { requested, checked: documents.map(document => document.path), unchecked, limits: Object.fromEntries(Object.keys(defaults).map(key => [key, limits[key]])), usage,
       discovery: { enabled: !!options.discover, scanScope: options.discover ? scanScope : null, currentPaths: discovered.length, complete: !discoveryLimited && !discoveryErrors.length, errors: discoveryErrors },
       fullCollectionChecked: !!options.discover && !limited && metadataComplete, metadataComplete, limited },
-    inputFingerprint: hashText(encodeJson({ protocol: 2, inputs, requested, candidates, discover: !!options.discover,
+    inputFingerprint: hashText(encodeJson({ protocol: 3, inputs, requested, candidates, discover: !!options.discover,
       retentionPreview: !!options.retentionPreview, limits: Object.fromEntries(Object.keys(defaults).map(key => [key, limits[key]])) })),
     summary: { publishedRecords: published?.byId.size ?? null, pendingFiles: pending.count, pendingRecords: pendingValid ? pendingRecords.length : null,
-      captures: captures.count, sessions: sessions.count, indexDocuments: indexDocuments?.length ?? null,
+      captures: captures.count, indexDocuments: indexDocuments?.length ?? null,
       status: findings.length ? 'attention' : 'no-findings-in-scope', droppedFindings, findingCounts },
-    documents, sessionStates, findings,
+    documents, findings,
     ...(facts ? { facts } : {}),
     retention: { status: 'not-previewed', blockers, eligibleRecords: null,
-      explanation: '未运行 prune；局部核对不证明可发布或可清理，需独立预览、确认和整体终态核对。空参与名单不是全体已读证明。' },
+      explanation: '未运行 prune；局部核对不证明可发布或可清理，需独立预览、确认和整体终态核对。' },
     bodyReview: { status: 'manual-evidence-required', candidates: candidates.map(source => ({ path: source,
       inspected: documents.some(document => document.path === source && document.actual.status === 'present'),
       reason: '显式指定复核，不证明正文过期', checks: ['持续用途', '消费者', '未决事项', '稳定知识去向', '替代或撤销依据', '处置权限'] })),

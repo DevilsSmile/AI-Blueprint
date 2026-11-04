@@ -8,7 +8,7 @@ import test from 'node:test';
 import { initializeProject } from '../src/project.mjs';
 import { withExecution, nativePaths } from '../src/context.mjs';
 import { initialize, capture, record, history, merge, trace, cancel } from '../src/document-changes.mjs';
-import { registerSession, acknowledge, prune } from '../src/document-retention.mjs';
+import { prune } from '../src/document-retention.mjs';
 import { writeBatch, readBatches, parseBatches } from '../src/document-governance-records.mjs';
 import { inspect } from '../src/inspect-document-sync.mjs';
 import { hashText } from '../src/filesystem.mjs';
@@ -26,17 +26,14 @@ async function fixture(t, name = 'Independent') {
 async function quiet(task) { const original = console.log, logs = []; console.log = value => logs.push(value); try { return { code: await task(), logs }; } finally { console.log = original; } }
 async function update(f, body) { const id = await f.run(() => capture(f.root, 'editor', ['handbook/a.md'])); await f.put('handbook/a.md', body); await f.run(() => record(f.root, id, { reason: '明确逻辑变更', moves: [], deletes: [], replacements: [] })); }
 
-test('新项目在统一入口完成基线、登记、发布、追踪与实际已读；不产生旧目录', async t => {
+test('新项目在统一入口完成基线、登记、发布、追踪与历史保留；不产生旧目录', async t => {
   const f = await fixture(t);
   assert.equal((await quiet(() => main(['changes', 'init', '--root', f.root]))).code, 0);
   const initial = (await f.run(() => history(f.root))).ledger.records[0];
-  await f.run(() => registerSession(f.root, 'reader', [initial.documentId], '用户明确指定'));
-  await f.run(() => acknowledge(f.root, 'reader', initial.id, initial.after));
   await update(f, '# B\n'); await quiet(() => f.run(() => merge(f.root)));
   const latest = (await f.run(() => history(f.root))).ledger.records.at(-1);
   assert.equal(latest.documentId, initial.documentId);
   assert.equal((await f.run(() => trace(f.root, initial.after.path, initial.after.hash))).length, 2);
-  await f.run(() => acknowledge(f.root, 'reader', latest.id, latest.after));
   const preview = await f.run(() => prune(f.root, { now: new Date(Date.now() + 30 * 86400000) }));
   assert.equal(preview.remove.length, 1);
   const top = await readdir(f.root); assert(!top.includes('ai-document')); assert(!top.includes('ai-document-next'));
@@ -55,7 +52,7 @@ test('任意目录移动与内容修改仍使用同一身份，不凭相同内�
   assert.equal(records.at(-1).kind, 'move-update'); assert.equal(records.at(-1).documentId, initial.documentId);
 });
 
-test('两个项目并发操作时上下文独立，路径、范围及会话状态不互相覆盖', async t => {
+test('两个项目并发操作时上下文独立，路径、范围及登记状态不互相覆盖', async t => {
   const a = await fixture(t, 'A'), b = await fixture(t, 'B');
   await Promise.all([a.run(() => initialize(a.root)), b.run(() => initialize(b.root))]);
   await Promise.all([update(a, '# Only A'), update(b, '# Only B')]);

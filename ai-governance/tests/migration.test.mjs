@@ -7,7 +7,6 @@ import test from 'node:test';
 import { initializeProject, loadProject } from '../src/project.mjs';
 import { withExecution, nativePaths } from '../src/context.mjs';
 import { initialize, capture, record, history, merge, trace } from '../src/document-changes.mjs';
-import { registerSession, acknowledge } from '../src/document-retention.mjs';
 import { writeBatch, readBatches, parseBatches } from '../src/document-governance-records.mjs';
 import { hashText, writeExclusive, removeExact } from '../src/filesystem.mjs';
 import { migrate } from '../src/migrate.mjs';
@@ -22,7 +21,6 @@ async function fixture(t) {
   const run = task => withExecution(root, task);
   await run(() => initialize(root));
   const first = [...(await run(() => history(root))).graph.heads.values()].map(head => [...head.values()][0]).find(event => event.after.path === 'ai-document/a.md');
-  await run(() => registerSession(root, 'reader', [first.documentId], '明确样本范围')); await run(() => acknowledge(root, 'reader', first.id, first.after));
   const original = console.log, warn = console.warn; console.log = console.warn = () => {}; try { await run(() => merge(root)); } finally { console.log = original; console.warn = warn; }
   const id = await run(() => capture(root, 'editor', ['ai-document/a.md'])); await put('ai-document/a.md', '# B');
   await run(() => record(root, id, { reason: '真实样本变更', moves: [], deletes: [], replacements: [] }));
@@ -34,7 +32,7 @@ async function fixture(t) {
 }
 const authorization = { apply: true, quiescent: true, consumerReview: '隔离样本内消费者完整可知，旧入口已可转发，新旧视图已核对' };
 
-test('迁移预览只读；完整保留发布、pending、capture、会话和治理身份，不变成发布', async t => {
+test('迁移预览只读；完整保留发布、pending、capture和治理身份，不变成发布', async t => {
   const f = await fixture(t), before = await f.run(() => history(f.root)), config = await loadProject(f.root);
   const oldLedger = await readFile(path.join(f.root, legacy.execution.paths.ledgerPath), 'utf8');
   const plan = await f.run(() => migrate(f.root)); assert.equal(plan.counts.pendingDirectory, 1); assert.equal(plan.counts.captureDirectory, 1);
@@ -42,7 +40,6 @@ test('迁移预览只读；完整保留发布、pending、capture、会话和治
   const result = await f.run(() => migrate(f.root, { ...authorization, planHash: plan.planHash })); assert.equal(result.status, 'migrated');
   const after = await f.run(() => history(f.root)); assert.equal(after.raw, oldLedger); assert.deepEqual(after.graph.ordered, before.graph.ordered);
   assert.equal(after.pending.length, 1); assert.equal((await readdir(path.join(f.root, nativePaths.captureDirectory)))[0], f.unfinished + '.json');
-  assert.equal((await readdir(path.join(f.root, nativePaths.sessionDirectory))).length, 1);
   assert.equal((await f.run(async () => parseBatches(await readBatches(f.root)))).signals.length, 1);
   assert.equal((await f.run(() => trace(f.root, f.first.after.path, f.first.after.hash))).length, 1); // 仍只追踪已发布部分
   assert((await readFile(path.join(f.root, legacy.execution.paths.indexMarkdownPath), 'utf8')).includes('已迁移'));
