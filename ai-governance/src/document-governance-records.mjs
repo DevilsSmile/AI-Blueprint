@@ -6,7 +6,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultRoot, hashText, relativePath, safePath, encodeJson, withWriteLock } from './document-utils.mjs';
 
-export const governanceDirectory = 'ai-governance/data/events';
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const sha = /^[0-9a-f]{64}$/;
 const groups = ['signals', 'reviews', 'actions'];

@@ -7,7 +7,6 @@ export { nativePaths, validateExecution } from './execution-profile.mjs';
 import { relativePath } from './filesystem.mjs';
 
 const contexts = new AsyncLocalStorage();
-export function runContext(value, task) { return contexts.run(value, task); }
 export function context(root) {
   const value = contexts.getStore();
   if (root !== undefined && (!value || value.root !== path.resolve(root))) throw new Error('工具需要匹配的项目执行上下文；请通过统一入口或兼容入口调用。');
@@ -15,7 +14,6 @@ export function context(root) {
 }
 export function locations(root) { return context(root)?.execution.paths ?? nativePaths; }
 export function indexScope(root) { return context(root).execution.indexScope.include; }
-export function observationScope(root) { return context(root).config.scope.include; }
 
 export async function withExecution(root, task, { fallback, selfGovernance = false } = {}) {
   root = path.resolve(root);

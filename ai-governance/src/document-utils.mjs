@@ -3,14 +3,12 @@ import { fileURLToPath } from 'node:url';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { configPath } from './project.mjs';
 import { discover } from './discovery.mjs';
-import { context, locations, indexScope, observationScope, documentPath, managedPath } from './context.mjs';
-import { hashText, encodeJson, readOptional, writeExclusive, removeExact, safePath, statsIfPresent } from './filesystem.mjs';
+import { context, locations, managedPath } from './context.mjs';
+import { hashText, encodeJson, readOptional, writeExclusive, removeExact } from './filesystem.mjs';
 export * from './filesystem.mjs';
-export { locations, indexScope, observationScope } from './context.mjs';
+export { locations, indexScope } from './context.mjs';
 export const defaultRoot = fileURLToPath(new URL('../../', import.meta.url));
 export { documentPath } from './context.mjs';
-export const documentScanScope = ['**/*.md'];
-export const statisticsScanScope = documentScanScope;
 const writeLocks = new AsyncLocalStorage();
 
 export async function collectDocumentPaths(root, options = {}) {

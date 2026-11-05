@@ -23,7 +23,7 @@ export async function discover(root, config, options = {}) {
   const prefixes = [...new Set(config.scope.include.filter(glob => /[*?]/.test(glob)).map(glob => {
     const segments = glob.split('/');
     const wildcard = segments.findIndex(part => /[*?]/.test(part));
-    return wildcard < 0 ? segments.slice(0, -1).join('/') : segments.slice(0, wildcard).join('/');
+    return segments.slice(0, wildcard).join('/');
   }))].sort();
   const roots = prefixes.filter((prefix, index) => !prefixes.some((other, j) => j !== index && (other === '' || prefix.startsWith(other + '/'))));
   async function visit(relative) {
