@@ -20,7 +20,6 @@ const globalNatures = {
   'document-sync-guide.md': '文档变更协议与操作说明',
   'documentation-acceptance.md': '文档验收记录',
   'RN项目组织原则.md': '目标工程规范',
-  'tamagui-usage-guidelines.md': 'UI 架构目标规范',
   'ui-design-guidelines.md': 'UI 设计规范',
   'legacy-codex-evaluation.md': '历史治理评估',
 };
