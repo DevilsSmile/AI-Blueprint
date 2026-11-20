@@ -54,6 +54,7 @@ bindings.entries、authority、blueprintRoots、skillRoots 定位有效入口；
 - `node ai-governance/cli.mjs index [--check]`：固定位置的当前快照，不记录历史；实际更新属于写入。
 - `node ai-governance/cli.mjs records --input <请求.json> [--check]`：只保存真实证据，完整协议见[留证说明](records.md)。
 - `node ai-governance/cli.mjs compact`：只读预览；确认清理后仍须最新指纹及[保留协议](retention.md)的引用核对依据。
+- `node ai-governance/cli.mjs usage read|record|report|close`：统一阅读／真实补记、只读统计及用户触发的周期结算；完整口径、身份、默认范围与覆盖限制见[文档使用统计](document-usage.md)。与inspect的只读事实查询分开，不自动记录索引扫描。
 
 均可使用 --root <真实项目目录>，不需要安装第三方依赖。配置变化使已加载的旧写入上下文失效；索引和证据实际写入共用写入锁，预览不建锁，锁不约束编辑器。
 
