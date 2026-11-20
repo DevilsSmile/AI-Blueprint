@@ -7,6 +7,10 @@ import { withExecution, nativePaths } from './src/context.mjs';
 
 export async function main(args = process.argv.slice(2)) {
   const command = args[0];
+  if (command === 'usage') {
+    const { main: usageMain } = await import('./src/document-usage.mjs');
+    return usageMain(args.slice(1));
+  }
   if (command === 'compact') {
     const options = { pins: [], keepFiles: [] }, seen = new Set();
     let root = fileURLToPath(new URL('../', import.meta.url));
@@ -42,7 +46,7 @@ export async function main(args = process.argv.slice(2)) {
     return withExecution(root, () => engine.main(clean), { selfGovernance });
   }
   if (command === '--help' || command === 'help') {
-    console.log('文档治理：init [--check] [--input JSON]；graph [--path 路径]；status；records／inspect／index；compact 默认预览。支持 --root；写入、清理和自治理各按明确授权。'); return 0;
+    console.log('文档治理：init [--check] [--input JSON]；graph [--path 路径]；status；records／inspect／index；compact 默认预览；usage read／record／report／close，参数见usage --help。支持 --root；写入、清理和自治理各按明确授权。'); return 0;
   }
   if (!['init', 'graph', 'status'].includes(command)) throw new Error('未知命令；请用 --help 查看统一入口。');
   let root = fileURLToPath(new URL('../', import.meta.url)), input, check = false, selfGovernance = false;
@@ -70,7 +74,7 @@ export async function main(args = process.argv.slice(2)) {
   const { config, hash } = await loadProject(root);
   if (command === 'status') {
     console.log(JSON.stringify({ frameworkVersion, projectId: config.projectId, configHash: hash,
-      available: ['init', 'graph', 'status', ...Object.keys(engines), 'compact'], executionPaths: config.execution?.paths ?? nativePaths,
+      available: ['init', 'graph', 'status', ...Object.keys(engines), 'compact', 'usage'], executionPaths: config.execution?.paths ?? nativePaths,
       legacyEngines: '旧脚本为同一引擎的兼容入口；数据位置由项目配置唯一指定',
       selfGovernanceDefault: false, semanticReview: '由 AI 按任务执行，统计不替代审核' }, null, 2)); return 0;
   }
