@@ -6,16 +6,37 @@
   "schemaVersion": 1,
   "nature": "规范与方法",
   "layer": "通用蓝图",
-  "topics": ["会话管理", "任务衔接"],
+  "topics": [
+    "会话管理",
+    "任务衔接"
+  ],
   "responsibility": "维护命名、任务衔接、场景配置、接手检查及总线与退出机制的通用建设方法",
   "scope": "宿主会话能力的项目适配；具体命名、工具、项目依据和操作授权由当地方法承接",
   "upstream": [
-    {"path": "ai-blueprint/README.md#4-工程活动如何连接", "relation": "将工程活动之间的交接落实到会话衔接"},
-    {"path": "ai-blueprint/collaboration.md#8-中断失败与交接怎样处理", "relation": "沿用交接所需依据、进展和恢复条件"}
+    {
+      "path": "ai-blueprint/README.md#4-工程活动如何连接",
+      "relation": "将工程活动之间的交接落实到会话衔接"
+    },
+    {
+      "path": "ai-blueprint/collaboration.md#8-中断失败与交接怎样处理",
+      "relation": "沿用交接所需依据、进展和恢复条件"
+    }
   ],
-  "owner": {"role": "蓝图维护职责", "policy": "ai-governance/docs/rules.md#6-维护责任与授权"},
-  "lifecycle": {"state": "维护中", "policy": "ai-governance/docs/rules.md#7-维护与退出"},
-  "adoption": {"status": "已采用", "scope": "通用建设方法及场景配置职责；不表示目标项目工具与接手效果已经验证", "evidence": ["ai-docs/05-records/documentation/session-management-2026-11-10.md", "ai-docs/05-records/documentation/session-scenarios-2026-11-11.md", "ai-docs/05-records/documentation/session-bus-lifecycle-2026-11-12.md"]}
+  "owner": {
+    "role": "蓝图维护职责",
+    "policy": "ai-governance/docs/rules.md#6-维护责任与授权"
+  },
+  "lifecycle": {
+    "state": "维护中",
+    "policy": "ai-governance/docs/rules.md#7-维护与退出"
+  },
+  "adoption": {
+    "status": "已采用",
+    "scope": "通用建设方法及场景配置职责；不表示目标项目工具与接手效果已经验证",
+    "evidence": [
+      "AGENTS.md#项目事实文档入口"
+    ]
+  }
 }
 ```
 <!-- /document-metadata -->

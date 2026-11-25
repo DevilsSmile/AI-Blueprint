@@ -12,7 +12,7 @@
   "upstream": [{"path": "ai-blueprint/information-assets.md", "relation": "本项目沿信息资产方法建设治理实现；其他项目重新绑定上游"}],
   "owner": {"role": "文档治理框架维护职责", "policy": "ai-governance/docs/architecture.md"},
   "lifecycle": {"state": "维护中", "policy": "ai-governance/docs/architecture.md"},
-  "adoption": {"status": "已采用", "scope": "已实现的统一治理入口与协议；真实存储切换和验证状态见项目适配及重构记录", "evidence": ["ai-governance/reports/refactoring-2026-10-22.md"]}
+  "adoption": {"status": "已采用", "scope": "已实现的统一治理入口与协议；真实存储切换和验证状态见项目适配及重构记录", "evidence": ["ai-governance/project/README.md"]}
 }
 ```
 <!-- /document-metadata -->

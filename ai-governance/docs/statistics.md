@@ -31,7 +31,7 @@
     "status": "已采用",
     "scope": "本批只读统计调用及协议；不表示自动审核与处置已完成",
     "evidence": [
-      "ai-docs/05-records/documentation/document-statistics-foundation-2026-10-22.md"
+      "AGENTS.md#项目事实文档入口"
     ]
   }
 }

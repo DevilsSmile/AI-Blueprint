@@ -29,7 +29,7 @@
     "status": "已采用",
     "scope": "本项目本轮已授权采用；移植后的采用须目标项目决定",
     "evidence": [
-      "ai-governance/reports/refactoring-2026-10-22.md"
+      "ai-governance/project/README.md"
     ]
   }
 }

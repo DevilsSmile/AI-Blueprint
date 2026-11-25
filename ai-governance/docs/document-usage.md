@@ -7,13 +7,34 @@
   "nature": "规范与方法",
   "subtype": "文档使用记录工具协议",
   "layer": "项目工作流",
-  "topics": ["文档使用统计", "周期结算", "并发写入"],
+  "topics": [
+    "文档使用统计",
+    "周期结算",
+    "并发写入"
+  ],
   "responsibility": "维护按日会话用途去重、统一写入、统计与手动周期结算的方法",
   "scope": "当前项目范围内Markdown的可观察读取；不代表语义理解、审核通过或删除授权",
-  "upstream": [{"path": "ai-governance/docs/rules.md", "relation": "为生命周期巡检提供使用信号，不替代内容与证据判断"}],
-  "owner": {"role": "文档统计工具维护职责", "policy": "ai-governance/docs/rules.md#6-维护责任与授权"},
-  "lifecycle": {"state": "维护中", "policy": "ai-governance/docs/rules.md#7-维护与退出"},
-  "adoption": {"status": "已采用", "scope": "2026-11-20用户确认实施的默认统计、按需建档及手动结算；实际验证见文末", "evidence": []}
+  "upstream": [
+    {
+      "path": "ai-governance/docs/rules.md",
+      "relation": "为生命周期巡检提供使用信号，不替代内容与证据判断"
+    }
+  ],
+  "owner": {
+    "role": "文档统计工具维护职责",
+    "policy": "ai-governance/docs/rules.md#6-维护责任与授权"
+  },
+  "lifecycle": {
+    "state": "维护中",
+    "policy": "ai-governance/docs/rules.md#7-维护与退出"
+  },
+  "adoption": {
+    "status": "已采用",
+    "scope": "2026-11-20用户确认实施的默认统计、按需建档及手动结算；实际验证见文末",
+    "evidence": [
+      "AGENTS.md#项目事实文档入口"
+    ]
+  }
 }
 ```
 <!-- /document-metadata -->

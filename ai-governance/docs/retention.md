@@ -29,7 +29,7 @@
     "status": "已采用",
     "scope": "当前项目本轮授权的框架协议，不自动提升目标项目采用或业务验证",
     "evidence": [
-      "ai-governance/reports/refactoring-2026-10-22.md"
+      "ai-governance/project/README.md"
     ]
   }
 }

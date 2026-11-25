@@ -29,7 +29,7 @@
     "status": "已采用",
     "scope": "本轮明确实施的协议和分批条件；不扩大发布、发送及清理权限",
     "evidence": [
-      "ai-governance/reports/refactoring-2026-10-22.md"
+      "ai-governance/project/README.md"
     ]
   }
 }

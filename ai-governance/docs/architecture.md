@@ -12,7 +12,7 @@
   "upstream": [{"path": "ai-blueprint/information-assets.md", "relation": "沿资产职责、唯一正文和生命周期设计框架"}],
   "owner": {"role": "文档治理框架维护职责", "policy": "ai-governance/docs/architecture.md#1-职责与权威"},
   "lifecycle": {"state": "维护中", "policy": "ai-governance/docs/architecture.md#5-生成保留与退出"},
-  "adoption": {"status": "已采用", "scope": "用户确认的重构契约；具体实现以实际验证为准", "evidence": ["ai-governance/reports/refactoring-2026-10-22.md"]}
+  "adoption": {"status": "已采用", "scope": "用户确认的重构契约；具体实现以实际验证为准", "evidence": ["ai-governance/project/README.md"]}
 }
 ```
 <!-- /document-metadata -->
