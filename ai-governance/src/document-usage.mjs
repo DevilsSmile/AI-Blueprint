@@ -17,7 +17,7 @@ const timestamp = value => typeof value === 'string' && Number.isFinite(Date.par
 const dateKey = time => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(time);
 const coverage = '仅统一read入口及会话明确补记；直接文件读取、提示词注入和其他工具可能漏记。未观察到使用不等于从未使用，不据此自动删除。';
 
-// 与现有治理写入共用锁；运行数据的位置从项目已绑定的锁目录派生。
+// 使用统计读写与结算共用锁；数据位置从项目已绑定的锁目录派生。
 export function usagePath(root) { return path.posix.join(path.posix.dirname(locations(root).writeLock), 'document-usage/state.json'); }
 
 function validateState(state, projectId) {

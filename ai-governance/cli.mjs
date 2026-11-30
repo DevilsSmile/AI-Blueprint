@@ -11,26 +11,8 @@ export async function main(args = process.argv.slice(2)) {
     const { main: usageMain } = await import('./src/document-usage.mjs');
     return usageMain(args.slice(1));
   }
-  if (command === 'compact') {
-    const options = { pins: [], keepFiles: [] }, seen = new Set();
-    let root = fileURLToPath(new URL('../', import.meta.url));
-    for (let index = 1; index < args.length; index++) {
-      const flag = args[index];
-      if (!['--pin', '--keep-file'].includes(flag) && seen.has(flag)) throw new Error(`重复参数：${flag}`); seen.add(flag);
-      if (flag === '--confirm') { options.confirm = true; continue; }
-      if (!['--root', '--pin', '--keep-file', '--grace-days', '--plan-hash', '--reference-review'].includes(flag)
-        || !args[index + 1] || args[index + 1].startsWith('--')) throw new Error(`未知参数或缺少值：${flag}`);
-      const value = args[++index];
-      if (flag === '--root') root = path.resolve(value);
-      else if (flag === '--pin') options.pins.push(value);
-      else if (flag === '--keep-file') options.keepFiles.push(value);
-      else options[{ '--grace-days': 'graceDays', '--plan-hash': 'planHash', '--reference-review': 'referenceReview' }[flag]] = flag === '--grace-days' ? Number(value) : value;
-    }
-    const { compact } = await import('./src/compact.mjs');
-    const result = await withExecution(root, () => compact(root, options)); console.log(JSON.stringify(result, null, 2)); return 0;
-  }
-  const engines = { records: 'document-governance-records', inspect: 'inspect-documents', index: 'update-document-index' };
-  if (Object.hasOwn(engines, command)) {
+  if (command === 'inspect') {
+    const { main: inspectMain } = await import('./src/inspect-documents.mjs');
     let root = fileURLToPath(new URL('../', import.meta.url));
     const passed = args.slice(1), rootFlags = passed.filter(arg => arg === '--root');
     if (rootFlags.length > 1) throw new Error('重复参数：--root');
@@ -41,12 +23,10 @@ export async function main(args = process.argv.slice(2)) {
     } else passed.push('--root', root);
     if (passed.filter(arg => arg === '--self-governance').length > 1) throw new Error('重复参数：--self-governance');
     const selfGovernance = passed.includes('--self-governance');
-    const clean = passed.filter(arg => arg !== '--self-governance');
-    const engine = await import(`./src/${engines[command]}.mjs`);
-    return withExecution(root, () => engine.main(clean), { selfGovernance });
+    return withExecution(root, () => inspectMain(passed.filter(arg => arg !== '--self-governance')), { selfGovernance });
   }
   if (command === '--help' || command === 'help') {
-    console.log('文档治理：init [--check] [--input JSON]；graph [--path 路径]；status；records／inspect／index；compact 默认预览；usage read／record／report／close，参数见usage --help。支持 --root；写入、清理和自治理各按明确授权。'); return 0;
+    console.log('文档工具：init [--check] [--input JSON]；graph [--path 路径]；inspect；status；usage read／record／report／close，参数见usage --help。支持 --root；初始化、统计结算和自治理各按明确授权。'); return 0;
   }
   if (!['init', 'graph', 'status'].includes(command)) throw new Error('未知命令；请用 --help 查看统一入口。');
   let root = fileURLToPath(new URL('../', import.meta.url)), input, check = false, selfGovernance = false;
@@ -74,7 +54,7 @@ export async function main(args = process.argv.slice(2)) {
   const { config, hash } = await loadProject(root);
   if (command === 'status') {
     console.log(JSON.stringify({ frameworkVersion, projectId: config.projectId, configHash: hash,
-      available: ['init', 'graph', 'status', ...Object.keys(engines), 'compact', 'usage'], executionPaths: config.execution?.paths ?? nativePaths,
+      available: ['init', 'graph', 'inspect', 'status', 'usage'], executionPaths: config.execution?.paths ?? nativePaths,
       legacyEngines: '旧脚本为同一引擎的兼容入口；数据位置由项目配置唯一指定',
       selfGovernanceDefault: false, semanticReview: '由 AI 按任务执行，统计不替代审核' }, null, 2)); return 0;
   }

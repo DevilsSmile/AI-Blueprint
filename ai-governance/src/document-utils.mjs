@@ -6,22 +6,17 @@ import { discover } from './discovery.mjs';
 import { context, locations, managedPath } from './context.mjs';
 import { hashText, encodeJson, readOptional, writeExclusive, removeExact } from './filesystem.mjs';
 export * from './filesystem.mjs';
-export { locations, indexScope } from './context.mjs';
+export { locations, documentPath } from './context.mjs';
 export const defaultRoot = fileURLToPath(new URL('../../', import.meta.url));
-export { documentPath } from './context.mjs';
 const writeLocks = new AsyncLocalStorage();
 
+// 旧脚本的只读接口继续使用同一范围，不再维护单独索引范围。
 export async function collectDocumentPaths(root, options = {}) {
-  const current = context(root), paths = locations(root);
-  const scope = options.includeBlueprint ? current.config.scope : current.execution.indexScope;
-  const result = await discover(root, { scope: { include: scope.include,
-    exclude: [...scope.exclude, paths.indexMarkdownPath,
-      ...['governanceDirectory'].map(key => paths[key] + '/**')] },
-    limits: { maxEntries: options.maxEntries ?? Number.MAX_SAFE_INTEGER } }, { selfGovernance: current.selfGovernance });
+  const current = context(root);
+  const result = await discover(root, { ...current.config, limits: { ...current.config.limits, maxEntries: options.maxEntries ?? current.config.limits.maxEntries } }, { selfGovernance: current.selfGovernance });
   for (const [relative, entries] of result.inputs) if (Array.isArray(entries)) options.onDirectory?.(relative, entries);
   if (result.limited) options.onLimit?.('scope');
   for (const error of result.errors) {
-    if (/符号链接|起点不是普通目录/.test(error.reason)) continue;
     if (options.onError) options.onError(error.path, new Error(error.reason)); else throw new Error(error.reason);
   }
   return result.paths;

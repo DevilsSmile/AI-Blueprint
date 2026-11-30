@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import path from 'node:path';
 import { loadProject } from './project.mjs';
-import { matches } from './scope.mjs';
+import { accepted } from './discovery.mjs';
 import { nativePaths, validateExecution } from './execution-profile.mjs';
-export { nativePaths, validateExecution } from './execution-profile.mjs';
 import { relativePath } from './filesystem.mjs';
+export { nativePaths, validateExecution } from './execution-profile.mjs';
 
 const contexts = new AsyncLocalStorage();
 export function context(root) {
@@ -13,7 +13,6 @@ export function context(root) {
   return value;
 }
 export function locations(root) { return context(root)?.execution.paths ?? nativePaths; }
-export function indexScope(root) { return context(root).execution.indexScope.include; }
 
 export async function withExecution(root, task, { fallback, selfGovernance = false } = {}) {
   root = path.resolve(root);
@@ -28,7 +27,7 @@ export async function withExecution(root, task, { fallback, selfGovernance = fal
     if (!fallback || !error.message.startsWith('尚未初始化：')) throw error;
     config = fallback;
   }
-  const execution = validateExecution(config.execution ?? { paths: { ...nativePaths }, indexScope: config.scope });
+  const execution = validateExecution(config.execution ?? { paths: { ...nativePaths } });
   return contexts.run({ root, config, configHash, execution, selfGovernance }, task);
 }
 
@@ -40,9 +39,7 @@ export function documentPath(value) {
 }
 export function managedPath(root, value) {
   documentPath(value);
-  const current = context(root), scope = current.execution.indexScope, paths = current.execution.paths;
-  if (value.startsWith('ai-governance/') && !current.selfGovernance) throw new Error('默认排除 ai-governance，须明确授权自治理。');
-  if (['indexJsonPath', 'indexMarkdownPath', 'writeLock'].some(key => paths[key] === value) || ['governanceDirectory'].some(key => value.startsWith(paths[key] + '/'))
-    || !scope.include.some(glob => matches(value, glob)) || scope.exclude.some(glob => matches(value, glob))) throw new Error(`路径不属于正文收录范围：${value}`);
+  const current = context(root);
+  if (!accepted(value, current.config, { selfGovernance: current.selfGovernance })) throw new Error('路径不属于正文收录范围：' + value);
   return value;
 }

@@ -9,7 +9,7 @@ export function accepted(value, config, { selfGovernance = false } = {}) {
   relativePath(value);
   if (value.split('/').some(part => ignoredSegments.has(part))) return false;
   if (isSelf(value) && !selfGovernance) return false;
-  // 生成视图、运行状态不作为正文再次登记；授权自治理也不改变其数据身份。
+  // 运行状态及可能残留的旧生成物不作为正文；自治理不改变数据身份。
   if (/^ai-governance\/(?:runtime|views|data)(?:\/|$)/.test(value)) return false;
   return value.endsWith('.md') && config.scope.include.some(glob => matches(value, glob))
     && !config.scope.exclude.some(glob => matches(value, glob));
