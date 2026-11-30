@@ -1,45 +1,22 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import path from 'node:path';
 import { loadProject } from './project.mjs';
-import { accepted } from './discovery.mjs';
 import { nativePaths, validateExecution } from './execution-profile.mjs';
-import { relativePath } from './filesystem.mjs';
 export { nativePaths, validateExecution } from './execution-profile.mjs';
 
 const contexts = new AsyncLocalStorage();
 export function context(root) {
   const value = contexts.getStore();
-  if (root !== undefined && (!value || value.root !== path.resolve(root))) throw new Error('工具需要匹配的项目执行上下文；请通过统一入口或兼容入口调用。');
+  if (root !== undefined && (!value || value.root !== path.resolve(root))) throw new Error('工具需要匹配的项目执行上下文；请通过统一入口调用。');
   return value;
 }
 export function locations(root) { return context(root)?.execution.paths ?? nativePaths; }
 
-export async function withExecution(root, task, { fallback, selfGovernance = false } = {}) {
+export async function withExecution(root, task, { selfGovernance = false } = {}) {
   root = path.resolve(root);
+  const { config, hash: configHash } = await loadProject(root);
   const existing = context();
-  if (existing?.root === root && existing.selfGovernance === selfGovernance) {
-    const latest = await loadProject(root).catch(error => { if (fallback && error.message.startsWith('尚未初始化：')) return null; throw error; });
-    if (!latest || latest.hash === existing.configHash) return task();
-  }
-  let config, configHash = null;
-  try { const loaded = await loadProject(root); config = loaded.config; configHash = loaded.hash; }
-  catch (error) {
-    if (!fallback || !error.message.startsWith('尚未初始化：')) throw error;
-    config = fallback;
-  }
+  if (existing?.root === root && existing.selfGovernance === selfGovernance && existing.configHash === configHash) return task();
   const execution = validateExecution(config.execution ?? { paths: { ...nativePaths } });
   return contexts.run({ root, config, configHash, execution, selfGovernance }, task);
-}
-
-// 正文快照按实际路径定位，不维护独立文档身份。
-export function documentPath(value) {
-  relativePath(value);
-  if (!value.endsWith('.md')) throw new Error('正文必须是 Markdown。');
-  return value;
-}
-export function managedPath(root, value) {
-  documentPath(value);
-  const current = context(root);
-  if (!accepted(value, current.config, { selfGovernance: current.selfGovernance })) throw new Error('路径不属于正文收录范围：' + value);
-  return value;
 }

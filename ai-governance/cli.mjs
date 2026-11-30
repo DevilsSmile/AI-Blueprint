@@ -55,7 +55,6 @@ export async function main(args = process.argv.slice(2)) {
   if (command === 'status') {
     console.log(JSON.stringify({ frameworkVersion, projectId: config.projectId, configHash: hash,
       available: ['init', 'graph', 'inspect', 'status', 'usage'], executionPaths: config.execution?.paths ?? nativePaths,
-      legacyEngines: '旧脚本为同一引擎的兼容入口；数据位置由项目配置唯一指定',
       selfGovernanceDefault: false, semanticReview: '由 AI 按任务执行，统计不替代审核' }, null, 2)); return 0;
   }
   const graph = await buildGraph(root, config, { paths, selfGovernance });

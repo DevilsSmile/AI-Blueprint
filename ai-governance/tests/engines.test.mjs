@@ -8,7 +8,6 @@ import { withExecution } from '../src/context.mjs';
 import { main } from '../cli.mjs';
 import { inspect } from '../src/inspect-documents.mjs';
 import { hashText } from '../src/filesystem.mjs';
-import { inspect as legacyInspect } from '../../scripts/inspect-documents.mjs';
 
 async function fixture(t, initialize = true) {
   const root = await mkdtemp(path.join(tmpdir(), 'SourceProject-governance-current-'));
@@ -91,11 +90,26 @@ test('轻量检查CLI保留路径、候选与预算参数，状态只公开现�
   await assert.rejects(main(['inspect', '--root', f.root, '--root', f.root, '--discover']), /重复参数/);
 });
 
-test('旧只读脚本继续适配当前配置和未初始化样本，不依赖历史事件模块', async t => {
-  const f = await fixture(t); await f.put('docs/a.md', '# A');
-  assert.equal((await legacyInspect(f.root, { discover: true })).summary.status, 'no-findings-in-scope');
-  const old = await fixture(t, false); await old.put('ai-document/a.md', '# A'); const before = await snapshot(old.root);
-  const report = await legacyInspect(old.root, { discover: true });
-  assert.deepEqual(report.scope.checked, ['ai-document/a.md']); assert.equal(report.protocol, 5);
-  assert.deepEqual(await snapshot(old.root), before);
+test('缺少正式配置时明确失败，不扫描旧目录或创建配置与统计数据', async t => {
+  const f = await fixture(t, false); await f.put('ai-document/a.md', '# A'); const before = await snapshot(f.root);
+  await assert.rejects(withExecution(f.root, () => inspect(f.root, { discover: true })), /尚未初始化/);
+  await assert.rejects(main(['inspect', '--root', f.root, '--discover']), /尚未初始化/);
+  await assert.rejects(main(['usage', 'report', '--root', f.root]), /尚未初始化/);
+  assert.deepEqual(await snapshot(f.root), before);
+});
+
+test('正式配置损坏时保留现场，重新进入执行上下文会加载范围变化', async t => {
+  const f = await fixture(t); await f.put('docs/a.md', '# A'); await f.put('notes/b.md', '# B');
+  await f.run(async () => {
+    assert.deepEqual((await inspect(f.root, { discover: true })).scope.checked, ['docs/a.md']);
+    const configPath = 'ai-governance/project/config.json';
+    const config = JSON.parse(await readFile(path.join(f.root, configPath), 'utf8'));
+    config.scope = { include: ['notes/**/*.md'], exclude: [] };
+    await f.put(configPath, JSON.stringify(config));
+    const changed = await f.run(() => inspect(f.root, { discover: true }));
+    assert.deepEqual(changed.scope.checked, ['notes/b.md']);
+  });
+  await f.put('ai-governance/project/config.json', '{broken'); const before = await snapshot(f.root);
+  await assert.rejects(main(['inspect', '--root', f.root, '--discover']), SyntaxError);
+  assert.deepEqual(await snapshot(f.root), before);
 });

@@ -45,11 +45,11 @@
 
 ### 初始化与配置
 
-在目标项目执行 `node ai-governance/cli.mjs init --check` 只读预览，明确授权后运行 init；可用 --input <JSON路径> 提供[模板](../templates/initialization.json)。只创建项目配置，不追溯过去的读取或审查。相同输入保持项目身份，不同配置拒绝覆盖。
+在目标项目执行 `node ai-governance/cli.mjs init --check` 只读预览，明确授权后运行 init；可用 --input <JSON路径> 提供[模板](../templates/initialization.json)。只创建项目配置，不追溯过去的读取或审查。该步骤用于接入本工具；只由AI读取蓝图并生成项目正文时，不要求运行本命令。相同输入保持项目身份，不同配置拒绝覆盖。
 
 scope.include/exclude 是当前正文发现及文档使用统计的共同范围；bindings.entries、authority、blueprintRoots、skillRoots 定位入口、权威和蓝图。未绑定保持未知。scope 支持 *、? 和独占段 **，排除 .git、node_modules、.codegraph、.expo 与符号链接。框架自身默认排除；--self-governance 只表达已取得的自治理授权，不扩大配置的 include 范围。
 
-execution.paths 仅配置 writeLock，缺省使用 ai-governance/runtime/write.lock；路径按项目根解析，不得越界或指向控制目录。文档使用数据从锁的父目录派生，见[统计协议](document-usage.md)。修改配置会使已加载的旧写入上下文失效。
+execution.paths 仅配置 writeLock，缺省使用 ai-governance/runtime/write.lock；路径按项目根解析，不得越界或指向控制目录。文档使用数据从锁的父目录派生，见[统计协议](document-usage.md)。修改配置会使已加载的旧写入上下文失效。所有工具调用必须读取正式项目配置；缺失或损坏时明确失败，不使用旧目录配置兜底，也不自动初始化。
 
 ### 查询与输出
 
