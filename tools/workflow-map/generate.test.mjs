@@ -1,0 +1,14 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {generate} from './generate.mjs';
+async function fixture(fn){const root=await mkdtemp(join(tmpdir(),'SourceProject-workflow-'));try{await writeFile(join(root,'source.md'),'# 正文\n离线内容 </script><script>bad()</script>\n');const map={title:'迁移试验',lanes:['工作'],nodes:[{id:'one',title:'节点',lane:0,parent:null,refs:[{path:'source.md',heading:'正文'}]}],edges:[],walkthroughs:[],coverage:{}};await fn(root,map);}finally{await rm(root,{recursive:true,force:true});}}
+async function run(root,map,check=false){const file=join(root,'data.mjs');await writeFile(file,'export const map='+JSON.stringify(map));try{await generate(['--root',root,'--data',file,'--output',join(root,'map.html'),...(check?['--check']:[])]);return {status:0,stderr:''};}catch(e){return {status:1,stderr:e.message};}}
+test('可迁移根目录、自包含输出与脚本注入转义',()=>fixture(async(root,map)=>{map.title='保留$&与$\u0027文本';const r=await run(root,map);assert.equal(r.status,0,r.stderr);const html=await readFile(join(root,'map.html'),'utf8');const payload=JSON.parse(html.match(/<script id="map-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);assert.equal(payload.title,map.title);assert.ok(html.includes('\\u003c/script>'));assert.ok(!/<script[^>]+src=|<link[^>]+href=/i.test(html));assert.ok(!/fetch\(|XMLHttpRequest|import\(/.test(html));assert.equal((await run(root,map,true)).status,0);}));
+test('来源变化使过期检查失败且保留原输出',()=>fixture(async(root,map)=>{await run(root,map);const old=await readFile(join(root,'map.html'),'utf8');await writeFile(join(root,'source.md'),'# 正文\n已变更\n');assert.notEqual((await run(root,map,true)).status,0);assert.equal(await readFile(join(root,'map.html'),'utf8'),old);}));
+test('缺失标题与文件明确失败',()=>fixture(async(root,map)=>{map.nodes[0].refs[0].heading='不存在';assert.notEqual((await run(root,map)).status,0);map.nodes[0].refs[0]={path:'missing.md',heading:'正文'};assert.notEqual((await run(root,map)).status,0);}));
+test('父级循环与关系断链拒绝生成',()=>fixture(async(root,map)=>{map.nodes[0].parent='one';assert.match((await run(root,map)).stderr,/层级循环/);map.nodes[0].parent=null;map.edges=[{id:'broken',from:'one',to:'missing'}];assert.match((await run(root,map)).stderr,/关系端点缺失/);}));
+test('重复ID与缺契约拒绝生成',()=>fixture(async(root,map)=>{map.nodes.push({...map.nodes[0]});assert.match((await run(root,map)).stderr,/节点ID重复/);map.nodes.pop();map.edges=[{id:'e',from:'one',to:'one'}];assert.match((await run(root,map)).stderr,/关系缺契约/);}));
+test('禁止绝对路径与上级路径作为正文来源',()=>fixture(async(root,map)=>{for(const path of ['../outside.md','C:/secret.md','https://example.com/a']){map.nodes[0].refs[0].path=path;assert.match((await run(root,map)).stderr,/必须使用项目相对路径/);}}));
