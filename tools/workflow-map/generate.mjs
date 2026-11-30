@@ -21,10 +21,15 @@ function validate(data){
  for(const n of data.nodes){if(n.parent&&!ids.has(n.parent))throw Error('父节点缺失');const seen=new Set([n.id]);let p=n.parent;while(p){if(seen.has(p))throw Error('层级循环');seen.add(p);p=byId.get(p)?.parent;}}
  const edges=new Set();for(const e of data.edges){if(edges.has(e.id)||ids.has(e.id))throw Error('关系ID冲突');edges.add(e.id);if(!ids.has(e.from)||!ids.has(e.to))throw Error('关系端点缺失：'+e.id);for(const k of ['delivery','receive','condition','back','impact'])if(!e[k])throw Error('关系缺契约：'+e.id);if(!e.refs?.length)throw Error('关系缺来源');}
  for(const walk of data.walkthroughs||[])for(const id of walk.route)if(!ids.has(id))throw Error('走读节点缺失');
+ for(const item of data.legacyMapping||[])for(const id of item.nodes)if(!ids.has(id))throw Error('旧图映射节点缺失');
+ const states=new Set(),colors=new Set(),stateIds=new Set();
+ for(const s of data.constructionStates||[]){if(!s.id||!s.label||!s.meaning||states.has(s.label)||stateIds.has(s.id))throw Error('状态定义缺失或重复');for(const key of ['background','color'])if(!/^#[0-9a-f]{6}$/i.test(s[key]||''))throw Error('状态颜色格式无效');if(colors.has(s.background.toLowerCase()))throw Error('状态背景颜色重复');states.add(s.label);stateIds.add(s.id);colors.add(s.background.toLowerCase());}
+ for(const n of data.nodes)if(n.construction)for(const key of ['blueprint','project','practice']){const c=n.construction[key];if(!c?.state||typeof c.note!=='string'||!Array.isArray(c.refs))throw Error('建设维度缺失：'+n.id);if(c.state!=='待核实'&&!c.refs.length)throw Error('建设状态缺依据：'+n.id);}
+ for(const n of data.nodes)for(const c of Object.values(n.construction||{}))if(!states.has(c.state))throw Error('建设状态未定义：'+c.state);
 }
 validate(map);
 const documents={};
-const refs=[...map.nodes,...map.edges,...(map.walkthroughs||[])].flatMap(x=>x.refs||[]);
+const refs=[...map.nodes,...map.edges,...(map.walkthroughs||[]),...map.nodes.flatMap(n=>Object.values(n.construction||{}))].flatMap(x=>x.refs||[]);
 for(const ref of refs){
  if(!documents[ref.path]){const raw=await readFile(safePath(root,ref.path),'utf8');documents[ref.path]={hash:hash(raw),sections:{}};}
  const doc=documents[ref.path];if(doc.sections[ref.heading])continue;
