@@ -1,8 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import path from 'node:path';
-import { loadProject } from './project.mjs';
-import { nativePaths, validateExecution } from './execution-profile.mjs';
-export { nativePaths, validateExecution } from './execution-profile.mjs';
+import { loadProject, nativePaths, validateExecution } from './project.mjs';
+export { nativePaths, validateExecution } from './project.mjs';
 
 const contexts = new AsyncLocalStorage();
 export function context(root) {

@@ -1,10 +1,5 @@
-import { randomUUID } from 'node:crypto';
-import path from 'node:path';
-import { isDeepStrictEqual } from 'node:util';
-import { readOptional, relativePath, encodeJson, hashText, writeExclusive } from './filesystem.mjs';
-import { validateExecution } from './execution-profile.mjs';
-import { pattern } from './scope.mjs';
-export { pattern, matches } from './scope.mjs';
+import { Buffer } from 'node:buffer';
+import { readOptional, relativePath, hashText } from './filesystem.mjs';
 
 export const configPath = 'ai-governance/project/config.json';
 export const frameworkVersion = 1;
@@ -12,6 +7,30 @@ const object = value => value && typeof value === 'object' && !Array.isArray(val
 const require = (value, message) => { if (!value) throw new Error(message); };
 const strings = value => Array.isArray(value) && value.every(item => typeof item === 'string' && item.trim());
 const keys = (value, allowed) => require(object(value) && Object.keys(value).every(key => allowed.includes(key)), '配置包含未知字段或不是对象。');
+
+export function pattern(value) {
+  relativePath(value);
+  require(!/[\[\]{}!]/.test(value), `范围只支持路径段中的 *、? 和独立 **：${value}`);
+  require(value.split('/').every(segment => !segment.includes('**') || segment === '**'), `** 必须独占路径段：${value}`);
+  return value;
+}
+
+export function matches(value, glob) {
+  const parts = pattern(glob).split('/');
+  const source = parts.map((part, index) => part === '**'
+    ? index === parts.length - 1 ? '.*' : '(?:[^/]+/)*'
+    : part.replace(/[.+^$()|\\]/g, '\\$&').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]') + (index < parts.length - 1 ? '/' : '')).join('');
+  return new RegExp(`^${source}$`).test(value);
+}
+
+export const nativePaths = Object.freeze({ writeLock: 'ai-governance/runtime/write.lock' });
+export function validateExecution(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).join(',') !== 'paths') throw new Error('执行上下文只允许 paths。');
+  if (!value.paths || Object.keys(value.paths).join(',') !== 'writeLock') throw new Error('执行路径只允许 writeLock。');
+  const location = relativePath(value.paths.writeLock);
+  if (location.split('/').some(p => ['.git', 'node_modules', '.codegraph', '.agents'].includes(p))) throw new Error('执行输出不能指向仓库或工具控制目录。');
+  return value;
+}
 
 export function validateConfig(value) {
   keys(value, ['schemaVersion', 'frameworkVersion', 'projectId', 'name', 'scope', 'bindings', 'limits', 'execution']);
@@ -32,38 +51,9 @@ export function validateConfig(value) {
   return value;
 }
 
-export function makeConfig(root, input = {}) {
-  keys(input, ['name', 'scope', 'bindings', 'limits', 'execution']);
-  return validateConfig({ schemaVersion: 1, frameworkVersion, projectId: randomUUID(), name: input.name ?? path.basename(path.resolve(root)),
-    scope: input.scope ?? { include: ['**/*.md'], exclude: ['dist/**', 'build/**', 'coverage/**'] },
-    bindings: { entries: [], authority: [], blueprintRoots: [], skillRoots: [], ...input.bindings },
-    limits: { maxEntries: 10000, maxFiles: 50, maxBytes: 2 * 1024 * 1024, maxReferences: 5000, ...input.limits },
-    ...(input.execution ? { execution: input.execution } : {}) });
-}
-
 export async function loadProject(root) {
   const raw = await readOptional(root, configPath);
-  require(raw !== null, `尚未初始化：${configPath}。先预览 init --check。`);
+  require(raw !== null, `缺少正式项目配置：${configPath}。请按配置协议准备文件，再运行 status 校验。`);
   require(Buffer.byteLength(raw) <= 1024 * 1024, '项目配置超过 1 MiB。');
   return { config: validateConfig(JSON.parse(raw)), raw, hash: hashText(raw) };
-}
-
-export async function initializeProject(root, input, { check = false } = {}) {
-  const candidate = makeConfig(root, input);
-  const raw = await readOptional(root, configPath);
-  if (raw !== null) {
-    const current = validateConfig(JSON.parse(raw));
-    if (input === undefined) return { status: 'already-initialized', config: current, path: configPath };
-    candidate.projectId = current.projectId;
-    if (input.execution === undefined && current.execution) candidate.execution = current.execution;
-    require(isDeepStrictEqual(current, candidate), '已存在不同配置；init 不覆盖。明确编辑项目适配后再检查。');
-    return { status: 'already-initialized', config: current, path: configPath };
-  }
-  if (check) return { status: 'preview', config: candidate, path: configPath };
-  try { await writeExclusive(root, configPath, encodeJson(candidate)); }
-  catch (error) {
-    if (error.code !== 'EEXIST') throw error;
-    return initializeProject(root, input, { check: true });
-  }
-  return { status: 'initialized', config: candidate, path: configPath };
 }

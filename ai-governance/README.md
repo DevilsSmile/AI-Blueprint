@@ -7,12 +7,12 @@
   "nature": "索引与导航",
   "layer": "项目映射与认知入口",
   "topics": ["文档治理"],
-  "responsibility": "定位可移植治理框架、当前能力、项目适配和重构状态",
+  "responsibility": "定位文档维护规则、巡检任务、使用统计、轻量检查与项目适配",
   "scope": "框架入口；不定义业务事实或扩大执行权限",
   "upstream": [{"path": "ai-blueprint/information-assets.md", "relation": "本项目沿信息资产方法建设治理实现；其他项目重新绑定上游"}],
-  "owner": {"role": "文档治理框架维护职责", "policy": "ai-governance/docs/architecture.md"},
-  "lifecycle": {"state": "维护中", "policy": "ai-governance/docs/architecture.md"},
-  "adoption": {"status": "已采用", "scope": "已实现的统一治理入口与协议；真实存储切换和验证状态见项目适配及重构记录", "evidence": ["ai-governance/project/README.md"]}
+  "owner": {"role": "文档治理框架维护职责", "policy": "ai-governance/docs/rules.md#6-维护责任与授权"},
+  "lifecycle": {"state": "维护中", "policy": "ai-governance/docs/rules.md#7-维护与退出"},
+  "adoption": {"status": "已采用", "scope": "已实现的文档工具与巡检入口；采用范围沿AGENTS，工具测试不代表实际内容审查通过", "evidence": ["AGENTS.md#文档治理与轻量会话刷新"]}
 }
 ```
 <!-- /document-metadata -->
@@ -21,15 +21,22 @@
 
 ## 当前能力
 
-- init：预览或建立当地配置；status：查看范围、能力与锁路径。
-- graph：查询当前声明、引用、锚点和职责关系。
-- inspect：复用 graph 输出结构异常及实际覆盖，保持只读。
-- usage：按日／会话／用途登记实际读取，report只读汇总，close仅在明确指令下结算周期。
+| 用途 | 入口 | 作用与边界 |
+| --- | --- | --- |
+| 文档创建、维护与退出 | [治理规则](docs/rules.md) | 判断文档职责、唯一正文、实际证据与退出条件 |
+| 执行巡检 | [任务清单](tasks/README.md)、[公共方法](docs/inspection.md) | AI按所选配置阅读和判断；展示清单不执行任务 |
+| 观察文档使用 | [使用统计](docs/document-usage.md) | usage登记读取、只读汇总；周期结算仅在明确指令下执行 |
+| 检查当前文档结构 | [操作说明](docs/operations.md#只读统计与覆盖) | graph／inspect检查声明、引用、锚点和关系，不证明内容已审 |
+| 接入工具 | [配置与接入](docs/operations.md#配置与接入) | 按目标项目事实准备正式配置，再用status校验；工具不创建配置 |
 
-完整参数见[操作说明](docs/operations.md)，统计口径见[使用协议](docs/document-usage.md)。[巡检清单](tasks/README.md)定位实际任务，展示不执行。2026-11-30用户确认取消治理事件、历史审查覆盖、证据压实和生成索引；records、compact、index及历史证据参数已退出。
+现行工具统一通过 `node ai-governance/cli.mjs` 进入，详细命令及限制见[操作说明](docs/operations.md)。SourceProject使用[正式配置](project/config.json)绑定文档范围、项目身份和读取限额；统计数据的位置及保护规则见[使用统计协议](docs/document-usage.md#1-范围与数据口径)。
 
 ## 独立使用与移植
 
-复制本文件、cli.mjs、src/、docs/、templates/、所需tasks/与tests/；不要复制来源项目project/和runtime/。按目标事实先预览 init --check，获准后初始化。默认不将ai-governance作为被审对象，明确自治理授权也不自动扩大配置范围。
+工具只依赖Node内置模块。src与CLI维护实现，docs维护协议，tasks维护巡检配置，project保存正式配置，runtime保存使用统计及短期锁。复制本文件、cli.mjs、src/、docs/、所需tasks/与tests/；不要复制来源项目project/和runtime/。仅接收蓝图并由AI生成项目正文时，不要求复制本工具；选择接入使用统计或轻量检查脚本时，按[配置协议](docs/operations.md#配置与接入)在授权范围准备正式配置，再运行status校验。默认不将ai-governance作为被审对象，明确自治理授权也不自动扩大配置范围。
 
-[架构](docs/architecture.md)、[规则](docs/rules.md)、[巡检方法](docs/inspection.md)和[操作说明](docs/operations.md)分别承担唯一正文。本地采用与验证限制见[项目适配](project/README.md)。
+[规则](docs/rules.md)、[巡检方法](docs/inspection.md)和[操作说明](docs/operations.md)分别承担唯一正文。
+
+## 检查
+
+运行 `node --test --test-isolation=none ai-governance/tests/framework.test.mjs ai-governance/tests/engines.test.mjs ai-governance/tests/document-usage.test.mjs`，分别验证配置读取与关系发现、轻量检查及错误边界、使用统计与并发结算。测试使用隔离样本，不能代替真实巡检、独立接手或跨项目实际采用的验证；具体任务状态仍由[巡检清单](tasks/README.md)及相应任务配置说明。

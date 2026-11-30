@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { initializeProject, makeConfig } from '../src/project.mjs';
+import { makeConfig } from './config-fixture.mjs';
 import { withExecution } from '../src/context.mjs';
 import { main } from '../cli.mjs';
 import { inspect } from '../src/inspect-documents.mjs';
@@ -17,7 +17,7 @@ async function fixture(t, initialize = true) {
     await rm(root, { recursive: true, force: true });
   });
   const put = async (p, value) => { await mkdir(path.dirname(path.join(root, p)), { recursive: true }); await writeFile(path.join(root, p), value); };
-  if (initialize) await initializeProject(root, { scope: { include: ['docs/**/*.md'], exclude: [] } });
+  if (initialize) await put('ai-governance/project/config.json', JSON.stringify(makeConfig(root, { scope: { include: ['docs/**/*.md'], exclude: [] } })));
   return { root, put, run: fn => withExecution(root, fn) };
 }
 async function snapshot(root) {
@@ -71,7 +71,7 @@ test('正文缺失、声明异常及预算不足如实报告，不把部分范�
 
 test('退役命令、历史选项及旧配置字段明确拒绝，不产生数据文件', async t => {
   const f = await fixture(t); await f.put('docs/a.md', '# A'); const before = await snapshot(f.root);
-  for (const command of ['records', 'compact', 'index', 'changes', 'retention', 'dashboard', 'migrate']) await assert.rejects(main([command, '--root', f.root]), /未知命令/);
+  for (const command of ['init', 'records', 'compact', 'index', 'changes', 'retention', 'dashboard', 'migrate']) await assert.rejects(main([command, '--root', f.root]), /未知命令/);
   for (const option of ['--facts', '--review-dependencies']) await assert.rejects(main(['inspect', '--root', f.root, '--path', 'docs/a.md', option]), /未知参数/);
   await assert.rejects(f.run(() => inspect(f.root, { paths: ['docs/a.md'], facts: true })), /未知检查选项/);
   assert.throws(() => makeConfig(f.root, { execution: { paths: { writeLock: 'state/write.lock', indexJsonPath: 'state/index.json' } } }), /只允许/);
@@ -84,7 +84,7 @@ test('轻量检查CLI保留路径、候选与预算参数，状态只公开现�
   const result = await output(() => main(['inspect', '--root', f.root, '--candidate', 'docs/a.md']));
   assert.equal(result.code, 0); assert.deepEqual(JSON.parse(result.lines[0]).scope.checked, ['docs/a.md']);
   const status = JSON.parse((await output(() => main(['status', '--root', f.root]))).lines[0]);
-  assert.deepEqual(status.available, ['init', 'graph', 'inspect', 'status', 'usage']);
+  assert.deepEqual(status.available, ['graph', 'inspect', 'status', 'usage']);
   assert.deepEqual(Object.keys(status.executionPaths), ['writeLock']);
   await assert.rejects(main(['inspect', '--root', f.root, '--path', 'docs/a.md', '--max-files', '0']), /正整数/);
   await assert.rejects(main(['inspect', '--root', f.root, '--root', f.root, '--discover']), /重复参数/);
@@ -92,9 +92,9 @@ test('轻量检查CLI保留路径、候选与预算参数，状态只公开现�
 
 test('缺少正式配置时明确失败，不扫描旧目录或创建配置与统计数据', async t => {
   const f = await fixture(t, false); await f.put('ai-document/a.md', '# A'); const before = await snapshot(f.root);
-  await assert.rejects(withExecution(f.root, () => inspect(f.root, { discover: true })), /尚未初始化/);
-  await assert.rejects(main(['inspect', '--root', f.root, '--discover']), /尚未初始化/);
-  await assert.rejects(main(['usage', 'report', '--root', f.root]), /尚未初始化/);
+  await assert.rejects(withExecution(f.root, () => inspect(f.root, { discover: true })), /缺少正式项目配置/);
+  await assert.rejects(main(['inspect', '--root', f.root, '--discover']), /缺少正式项目配置/);
+  await assert.rejects(main(['usage', 'report', '--root', f.root]), /缺少正式项目配置/);
   assert.deepEqual(await snapshot(f.root), before);
 });
 

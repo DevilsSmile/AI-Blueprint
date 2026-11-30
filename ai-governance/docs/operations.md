@@ -1,4 +1,4 @@
-# 文档治理统一入口与初始化
+# 文档治理工具与配置接入
 
 <!-- document-metadata -->
 ```json
@@ -10,12 +10,8 @@
     "文档治理"
   ],
   "responsibility": "维护已实现 CLI 的输入、权限、输出、只读统计口径和限制",
-  "scope": "框架协议；具体完成状态另由真实建设记录维护",
+  "scope": "现行工具协议；采用范围沿AGENTS，内容判断由对应任务负责",
   "upstream": [
-    {
-      "path": "ai-governance/docs/architecture.md",
-      "relation": "展开框架操作或迁移协议"
-    },
     {
       "path": "ai-governance/docs/rules.md#10-统一统计与现有工具",
       "relation": "承接统一事实采集及只读查询的工具协议"
@@ -23,17 +19,17 @@
   ],
   "owner": {
     "role": "文档治理框架维护职责",
-    "policy": "ai-governance/docs/architecture.md#1-职责与权威"
+    "policy": "ai-governance/docs/rules.md#6-维护责任与授权"
   },
   "lifecycle": {
     "state": "维护中",
-    "policy": "ai-governance/docs/architecture.md#5-生成保留与退出"
+    "policy": "ai-governance/docs/rules.md#7-维护与退出"
   },
   "adoption": {
     "status": "已采用",
-    "scope": "本轮明确实施的协议和分批条件；不扩大发布、发送及清理权限",
+    "scope": "当前CLI输入输出和配置协议；采用范围沿项目AGENTS，不扩大发布、发送或清理权限",
     "evidence": [
-      "ai-governance/project/README.md",
+      "AGENTS.md#文档治理与轻量会话刷新",
       "AGENTS.md#项目事实文档入口"
     ]
   }
@@ -43,13 +39,27 @@
 
 ## 正文
 
-### 初始化与配置
+### 配置与接入
 
-在目标项目执行 `node ai-governance/cli.mjs init --check` 只读预览，明确授权后运行 init；可用 --input <JSON路径> 提供[模板](../templates/initialization.json)。只创建项目配置，不追溯过去的读取或审查。该步骤用于接入本工具；只由AI读取蓝图并生成项目正文时，不要求运行本命令。相同输入保持项目身份，不同配置拒绝覆盖。
+仅迁移蓝图正文或由AI按方法开展巡检时，不要求接入本工具。选用文档使用统计或轻量检查脚本时，在授权范围内准备目标项目的 `ai-governance/project/config.json`，再运行 `node ai-governance/cli.mjs status` 校验。CLI只读取和校验配置，不创建、修复或覆盖配置；init命令及独立初始化模板已退出。
 
-scope.include/exclude 是当前正文发现及文档使用统计的共同范围；bindings.entries、authority、blueprintRoots、skillRoots 定位入口、权威和蓝图。未绑定保持未知。scope 支持 *、? 和独占段 **，排除 .git、node_modules、.codegraph、.expo 与符号链接。框架自身默认排除；--self-governance 只表达已取得的自治理授权，不扩大配置的 include 范围。
+正式配置使用严格JSON，以下字段完整提供，未知字段拒绝：
 
-execution.paths 仅配置 writeLock，缺省使用 ai-governance/runtime/write.lock；路径按项目根解析，不得越界或指向控制目录。文档使用数据从锁的父目录派生，见[统计协议](document-usage.md)。修改配置会使已加载的旧写入上下文失效。所有工具调用必须读取正式项目配置；缺失或损坏时明确失败，不使用旧目录配置兜底，也不自动初始化。
+| 字段 | 类型与要求 |
+| --- | --- |
+| schemaVersion、frameworkVersion | 当前均为整数1 |
+| projectId | 小写标准UUID；每个新项目单独生成一次，已有项目沿用原值，不复制来源项目ID |
+| name | 目标项目名称，非空字符串 |
+| scope.include、scope.exclude | 路径模式数组；include至少一项，exclude可为空，按目标实际文档目录填写 |
+| bindings.entries、authority、blueprintRoots、skillRoots | 四个数组均须存在；值为目标仓库相对路径，无对应绑定时用空数组 |
+| limits.maxEntries、maxFiles、maxBytes、maxReferences | 正整数，分别限制发现条目、正文文件、总字节和引用数量；当前项目为10000、50、2097152、5000，目标按需要确定 |
+| execution（可选） | 若提供，仅含paths，paths仅含writeLock；默认锁为ai-governance/runtime/write.lock |
+
+路径使用仓库相对路径及 /，不得越界。scope支持 *、? 和独占段 **，排除.git、node_modules、.codegraph、.expo与符号链接；框架自身默认排除。--self-governance只表达已取得的自治理授权，不扩大include范围。
+
+已有配置先核对再修改，不能为重新接入工具重建projectId或覆盖未知改动。读取统计已有明细／周期时，项目身份必须匹配。文档使用数据从writeLock父目录派生，位置及保留规则见[统计协议](document-usage.md)；修改锁位置会改变统计数据定位，不能当作普通配置格式调整。
+
+graph、inspect、status和usage运行时读取正式配置，缺失或损坏时明确失败，不使用旧目录兜底、不自动初始化。修改配置使已加载的旧写入上下文失效。准备文件、校验成功和实际业务／巡检验证分别说明；status成功不证明工具已经执行内容审查。
 
 ### 查询与输出
 
@@ -58,7 +68,7 @@ execution.paths 仅配置 writeLock，缺省使用 ai-governance/runtime/write.l
 - `node ai-governance/cli.mjs inspect --path <正文>` 或 inspect --discover：复用 graph，附加结构检查发现和覆盖摘要。
 - `node ai-governance/cli.mjs usage read|record|report|close`：统一阅读／真实补记、只读汇总及用户触发的周期结算；完整身份、口径与覆盖限制见[文档使用统计](document-usage.md)。
 
-均可使用 --root <真实项目目录>，不需要第三方依赖。init、graph 和 inspect 可通过 --help 查看参数；inspect／graph 不自动写入使用统计。
+均可使用 --root <真实项目目录>，不需要第三方依赖。统一命令清单通过 `node ai-governance/cli.mjs --help` 查看；inspect和usage的参数通过各自的--help查看。inspect／graph不自动写入使用统计。
 
 ### 只读统计与覆盖
 
@@ -78,4 +88,4 @@ graph 退出 0 表示限定采集完成，1 表示不完整；inspect 退出 1 �
 
 ## 检查
 
-验证初始化、状态、只读查询与使用统计；覆盖输入变化、范围限制、文件／锚点缺失、声明异常、预算、符号链接、重复参数及配置变化保护。records、compact、index 及旧历史参数须明确拒绝执行。测试与真实项目使用、独立接手分别报告。
+验证正式配置读取、状态、只读查询与使用统计；覆盖输入变化、范围限制、文件／锚点缺失、声明异常、预算、符号链接、重复参数及配置变化保护。init、records、compact、index及旧历史参数须明确拒绝执行。测试与真实项目使用、独立接手分别报告。

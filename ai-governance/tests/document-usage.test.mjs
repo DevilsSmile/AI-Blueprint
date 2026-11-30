@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
-import { makeConfig } from '../src/project.mjs';
+import { makeConfig } from './config-fixture.mjs';
 import { withExecution } from '../src/context.mjs';
 import { usagePath, recordUsage, usageReport, closePeriod } from '../src/document-usage.mjs';
 

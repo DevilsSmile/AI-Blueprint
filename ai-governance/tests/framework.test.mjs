@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile, rename, symlink, cp } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, readdir, rm, writeFile, rename, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { initializeProject, makeConfig, matches, loadProject, validateConfig, configPath } from '../src/project.mjs';
+import { matches, loadProject, validateConfig, configPath } from '../src/project.mjs';
 import { discover } from '../src/discovery.mjs';
 import { buildGraph } from '../src/graph.mjs';
 import { hashText } from '../src/filesystem.mjs';
 import { main } from '../cli.mjs';
+import { makeConfig } from './config-fixture.mjs';
 
 async function fixture(t) {
   const root = await mkdtemp(path.join(tmpdir(), 'SourceProject-governance-portable-'));
@@ -35,18 +35,14 @@ const metadata = upstream => ({ schemaVersion: 1, nature: '规范与方法', lay
   owner: { role: '维护者', policy: 'docs/root.md' }, lifecycle: { state: '维护中', policy: 'docs/root.md' }, adoption: { status: '候选', scope: '隔离试用', evidence: [] } });
 const declared = (title, value, tail = '') => `# ${title}\n\n<!-- document-metadata -->\n\`\`\`json\n${JSON.stringify(value)}\n\`\`\`\n<!-- /document-metadata -->\n\n${tail}`;
 
-test('可在没有 Git 和旧文档目录的项目初始化；预览无写入，重复初始化保持项目身份', async t => {
-  const f = await fixture(t); await f.put('notes/a.md', '# A\n');
-  const before = await snapshot(f.root);
-  const spec = { scope: { include: ['notes/**/*.md'], exclude: [] } };
-  assert.equal((await initializeProject(f.root, spec, { check: true })).status, 'preview');
-  assert.deepEqual(await snapshot(f.root), before);
-  const first = await initializeProject(f.root, spec); const after = await snapshot(f.root);
-  assert.equal((await initializeProject(f.root)).config.projectId, first.config.projectId);
-  assert.equal((await initializeProject(f.root, spec)).status, 'already-initialized');
-  await assert.rejects(initializeProject(f.root, { name: 'changed' }), /不覆盖/);
-  assert.deepEqual(await snapshot(f.root), after);
-  assert.equal((await loadProject(f.root)).config.projectId, first.config.projectId);
+test('读取正式配置只校验和返回原身份，不创建、覆盖或修复文件', async t => {
+  const f = await fixture(t); const before = await snapshot(f.root);
+  await assert.rejects(loadProject(f.root), /缺少正式项目配置/); assert.deepEqual(await snapshot(f.root), before);
+  const config = makeConfig(f.root); await f.put(configPath, JSON.stringify(config)); const present = await snapshot(f.root);
+  assert.equal((await loadProject(f.root)).config.projectId, config.projectId);
+  assert.deepEqual(await snapshot(f.root), present);
+  await f.put(configPath, '{broken'); const broken = await snapshot(f.root);
+  await assert.rejects(loadProject(f.root), SyntaxError); assert.deepEqual(await snapshot(f.root), broken);
 });
 
 test('范围支持根及任意深度，精确入口不扫描无关目录；未知字段、越界和未知协议拒绝', async t => {
@@ -75,7 +71,7 @@ test('默认不枚举、读取或沿引用检查自身；显式自治理仍排�
   assert.deepEqual(await snapshot(f.root), before);
 });
 
-test('初始化关系网区分声明、链接、未知与语义未审；根目录位置可由项目适配', async t => {
+test('当前关系网区分声明、链接、未知与语义未审；根目录位置可由项目适配', async t => {
   const f = await fixture(t);
   await f.put('docs/root.md', declared('根', metadata([])));
   await f.put('docs/a.md', declared('A', metadata([{ path: 'docs/root.md', relation: '承接' }]), '[根](root.md)\n[根](root.md)\n[不存在](missing.md)'));
@@ -120,26 +116,11 @@ test('不跟随文档链接或起点目录链接，显式越界和链接也不�
   const linked = makeConfig(f.root, { scope: { include: ['linked/**/*.md'], exclude: [] } }); assert.equal((await discover(f.root, linked)).complete, false);
 });
 
-test('CLI 预览、状态及图查询保持只读；未知或重复参数拒绝', async t => {
-  const f = await fixture(t); await f.put('README.md', '# Project'); const before = await snapshot(f.root);
-  assert.equal((await quiet(() => main(['init', '--root', f.root, '--check']))).code, 0); assert.deepEqual(await snapshot(f.root), before);
-  assert.equal((await quiet(() => main(['init', '--root', f.root]))).code, 0); const after = await snapshot(f.root);
+test('CLI状态及图查询只读，初始化命令与未知／重复参数拒绝', async t => {
+  const f = await fixture(t); await f.put('README.md', '# Project');
+  await f.put(configPath, JSON.stringify(makeConfig(f.root))); const before = await snapshot(f.root);
   for (const command of ['status', 'graph']) assert.equal((await quiet(() => main([command, '--root', f.root]))).code, 0);
   await assert.rejects(main(['graph', '--root', f.root, '--root', f.root]), /重复/);
-  await assert.rejects(main(['graph', '--prune']), /未知/); await assert.rejects(main(['init', '--self-governance']), /未知/);
-  assert.deepEqual(await snapshot(f.root), after);
-});
-
-test('仅复制框架到另一个不同目录结构的项目即可初始化；不携带来源项目身份和运行数据', async t => {
-  const f = await fixture(t);
-  const framework = fileURLToPath(new URL('../', import.meta.url));
-  for (const directory of ['src']) await cp(path.join(framework, directory), path.join(f.root, 'ai-governance', directory), { recursive: true });
-  await cp(path.join(framework, 'cli.mjs'), path.join(f.root, 'ai-governance/cli.mjs'));
-  await f.put('handbook/core.md', '# 独立项目\n[入口](../START.md)'); await f.put('START.md', '# START');
-  const other = await import(new URL('file:///' + path.join(f.root, 'ai-governance/cli.mjs').replace(/\\/g, '/')).href);
-  assert.equal((await quiet(() => other.main(['init', '--root', f.root]))).code, 0);
-  const output = await quiet(() => other.main(['graph', '--root', f.root])); const graph = JSON.parse(output.lines[0]);
-  assert.deepEqual(graph.documents.map(value => value.path), ['START.md', 'handbook/core.md']);
-  assert.equal(graph.relations[0].status, 'present'); assert.equal((await loadProject(f.root)).config.projectId, graph.projectId);
-  assert.equal((await readFile(path.join(f.root, configPath), 'utf8')).includes('ai-document'), false);
+  await assert.rejects(main(['graph', '--prune']), /未知/); await assert.rejects(main(['init', '--root', f.root, '--check']), /未知命令/);
+  assert.deepEqual(await snapshot(f.root), before);
 });
