@@ -36,4 +36,4 @@
 
 默认不将 ai-governance 作为被审对象。正常读取配置及保存获准证据不属于自治理；显式审查框架仍须人类授权与 --self-governance。字段、数量、工具成功和索引存在均不证明正文正确、正式采用或 AI 已读。
 
-[架构](docs/architecture.md)、[规则](docs/rules.md)、[巡检方法](docs/inspection.md)、[统计](docs/statistics.md)、[留证](docs/records.md)及[证据保留](docs/retention.md)分别承担唯一正文。当地采用以[项目适配](project/README.md)和真实证据为准。
+[架构](docs/architecture.md)、[规则](docs/rules.md)、[巡检方法](docs/inspection.md)、[操作与只读统计](docs/operations.md)、[留证](docs/records.md)及[证据保留](docs/retention.md)分别承担唯一正文。当地采用以[项目适配](project/README.md)和真实证据为准。
