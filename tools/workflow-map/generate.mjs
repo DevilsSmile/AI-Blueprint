@@ -26,10 +26,18 @@ function validate(data){
  for(const s of data.constructionStates||[]){if(!s.id||!s.label||!s.meaning||states.has(s.label)||stateIds.has(s.id))throw Error('状态定义缺失或重复');for(const key of ['background','color'])if(!/^#[0-9a-f]{6}$/i.test(s[key]||''))throw Error('状态颜色格式无效');if(colors.has(s.background.toLowerCase()))throw Error('状态背景颜色重复');states.add(s.label);stateIds.add(s.id);colors.add(s.background.toLowerCase());}
  for(const n of data.nodes)if(n.construction)for(const key of ['blueprint','project','practice']){const c=n.construction[key];if(!c?.state||typeof c.note!=='string'||!Array.isArray(c.refs))throw Error('建设维度缺失：'+n.id);if(c.state!=='待核实'&&!c.refs.length)throw Error('建设状态缺依据：'+n.id);}
  for(const n of data.nodes)for(const c of Object.values(n.construction||{}))if(!states.has(c.state))throw Error('建设状态未定义：'+c.state);
+ const stages=data.milestones||[],stageIds=new Set(),stageColors=new Set();
+ if(stages.length&&stages.length!==4)throw Error('建设里程碑必须为四段');
+ for(const m of stages){if(!m.id||!m.label||!m.meaning||stageIds.has(m.id)||!/^#[0-9a-f]{6}$/i.test(m.color||'')||stageColors.has(m.color.toLowerCase()))throw Error('里程碑定义缺失、重复或颜色重复');stageIds.add(m.id);stageColors.add(m.color.toLowerCase());}
+ for(const n of data.nodes)for(const c of Object.values(n.construction||{})){
+  if(c.badge&&!data.exceptionLabels?.includes(c.badge))throw Error('特殊标记未定义');
+  for(const [i,m]of (c.milestones||[]).entries())if(stages[i]?.id!==m.id||!m.refs?.length)throw Error('里程碑顺序或依据缺失：'+n.id);
+ }
 }
 validate(map);
 const documents={};
-const refs=[...map.nodes,...map.edges,...(map.walkthroughs||[]),...map.nodes.flatMap(n=>Object.values(n.construction||{}))].flatMap(x=>x.refs||[]);
+const cells=map.nodes.flatMap(n=>Object.values(n.construction||{}));
+const refs=[...map.nodes,...map.edges,...(map.walkthroughs||[]),...cells,...cells.flatMap(c=>c.milestones||[])].flatMap(x=>x.refs||[]);
 for(const ref of refs){
  if(!documents[ref.path]){const raw=await readFile(safePath(root,ref.path),'utf8');documents[ref.path]={hash:hash(raw),sections:{}};}
  const doc=documents[ref.path];if(doc.sections[ref.heading])continue;
