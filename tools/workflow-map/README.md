@@ -10,10 +10,10 @@
   "topics": ["工作流地图", "离线阅读"],
   "responsibility": "说明地图的生成、维护、迁移、内容边界与工具验证",
   "scope": "本目录工具和生成HTML，不代替正式工作流规则",
-  "upstream": [{"path": "../../ai-docs/02-project/document-system.md", "relation": "按唯一正文职责派生阅读入口"}],
-  "owner": {"role": "工作流地图工具维护职责", "policy": "../../ai-governance/docs/rules.md#6-维护责任与授权"},
-  "lifecycle": {"state": "维护中", "policy": "../../ai-governance/docs/rules.md#7-维护与退出"},
-  "adoption": {"status": "已采用", "scope": "本轮用户授权的原生HTML地图工具；不新增或重组现行规则", "evidence": ["../../AGENTS.md"]}
+  "upstream": [{"path": "ai-docs/02-project/document-system.md", "relation": "按唯一正文职责派生阅读入口"}],
+  "owner": {"role": "工作流地图工具维护职责", "policy": "ai-governance/docs/rules.md#6-维护责任与授权"},
+  "lifecycle": {"state": "维护中", "policy": "ai-governance/docs/rules.md#7-维护与退出"},
+  "adoption": {"status": "已采用", "scope": "本轮用户授权的原生HTML地图工具；不新增或重组现行规则", "evidence": ["AGENTS.md"]}
 }
 ```
 <!-- /document-metadata -->
