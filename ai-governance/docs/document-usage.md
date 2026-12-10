@@ -64,7 +64,7 @@ node ai-governance/cli.mjs usage read --path ai-docs/02-project/project-guide.md
 已通过Get-Content、CodeGraph等实际读取的范围内文档，可补记，无须为统计重复输出正文：
 
 ```powershell
-node ai-governance/cli.mjs usage record --path ai-docs/03-workflows/development.md --purpose development
+node ai-governance/cli.mjs usage record --path ai-docs/03-workflows/development/README.md --purpose development
 ```
 
 record验证文件仍存在、可读且在范围内，其返回attestation明确这是会话补记，不能独立证明此前内容已读。仅文件名扫描、链接发现或阅读计划不登记。工具内部为关系或统计扫描而读取文件不会自动增加统计；需要记录真实扫描用途时显式选择indexing。现有inspect／graph的只读保证不变。
