@@ -1,0 +1,826 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>工作流全景图</title>
+<style>
+:root{--bg:#eff2f4;--paper:#fff;--ink:#142e3c;--mut:#5f7480;--faint:#8497a0;--line:#dbe3e7;--wire:#78929c;--accent:#087966;--tint:#e6f6f0;--node:#fcfefe;--rim:#b0c3cc;--hot:#ad5922;--hint:#ffefe3;--shadow:0 2px 4px #193f5010;--ghost:#f4f7f8;--note:#eaf1fe;--blue:#3f639c;--purple:#775ba4;--lav:#f2edfa;--grid:#e4eaed;color-scheme:light}
+
+body.dark{--bg:#0d1b23;--paper:#162933;--ink:#e8f2f4;--mut:#afc0ca;--faint:#8ca6b0;--line:#304953;--wire:#819da8;--accent:#73dfc5;--tint:#17453f;--node:#1d343d;--rim:#476672;--hot:#ffb675;--hint:#4c3426;--ghost:#1a303a;--note:#1e3a51;--blue:#99c4ff;--purple:#c9b4f3;--lav:#362f4c;--grid:#213944;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:hover{color:var(--accent)}
+.ic{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;width:17px;height:17px;vertical-align:middle;flex-shrink:0}
+h1,h2,h3,p{margin:0}
+b,strong,h1,h2,h3{font-weight:650}
+h1{font-size:19px;letter-spacing:-.5px}
+h2{font-size:16px}
+h3{font-size:14px}
+small,.mut{font-size:12px;color:var(--mut)}
+.row,.bar,.tools,.brand,.pill,.btn,.link,.legend,.legend span,.chip,.heading,.in,.out,.title,.status,.progress,.group,.gridHead,.label{display:flex;align-items:center;gap:8px}
+.between,.bar,.gridHead{justify-content:space-between}
+.bar{max-width:1640px;padding:14px 30px;margin:auto}
+.top{background:var(--paper);border-bottom:1px solid var(--line)}
+.logo{width:33px;height:33px;border-radius:9px;background:#10665c;color:white;display:grid;place-items:center}
+.logo .ic{width:23px;height:23px}
+.brand{gap:12px}
+.brand b{font-size:17px}
+.slash{font-size:19px;color:var(--rim);margin:0 1px}
+.pill{display:inline-flex;font-size:11.5px;line-height:1.45;border-radius:5px;gap:5px;padding:3px 7px;background:var(--ghost);color:var(--mut);white-space:nowrap}
+.pill .ic{width:13px;height:13px}
+.green{color:var(--accent);background:var(--tint)}
+.blue{color:var(--blue);background:var(--note)}
+.violet{color:var(--purple);background:var(--lav)}
+.orange{color:var(--hot);background:var(--hint)}
+.tools{gap:16px}
+.btn{padding:6px 11px;white-space:nowrap;font-size:13px;border-radius:7px;border:1px solid var(--line);background:var(--paper)}
+.btn:hover,.chip:hover{background:var(--tint);color:var(--accent)}
+.switch{background:var(--rim);border-radius:12px;width:30px;padding:3px}
+.switch:after{content:'';display:block;border-radius:50%;width:12px;height:12px;background:white}
+.build .switch{background:var(--accent)}
+.build .switch:after{margin-left:12px}
+.theme{width:33px;height:33px;justify-content:center}
+.group{font-size:13px;gap:9px}
+.wrap{margin:auto;max-width:1640px;padding:0 30px 30px}
+.guide{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:59px;flex-wrap:wrap;padding:12px 1px}
+.legend{gap:21px;color:var(--mut);font-size:12px;flex-wrap:wrap}
+.legend span{gap:7px}
+.box{width:18px;height:13px;border:1.5px solid var(--rim);border-radius:3px;background:var(--paper)}
+.dot{width:13px;height:13px;border:2px solid var(--accent);border-radius:50%;background:var(--accent);display:inline-block;position:relative;flex-shrink:0}
+.dash,.solid{border-top:1.5px solid var(--wire);width:27px;position:relative;display:inline-block}
+.dash{border-top-style:dashed}
+.dash:after,.solid:after{position:absolute;right:-1px;top:-4px;content:'';border-left:6px solid var(--wire);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent}
+.loop{color:var(--hot);font-size:19px;line-height:1}
+.guide .mut{display:flex;align-items:center;gap:6px}
+
+#board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;min-width:0;box-shadow:0 1px 2px #0e2c3705;display:flex;flex-direction:column;overflow:hidden}
+.full{grid-column:1/-1}
+.gridHead{padding:13px 18px;border-bottom:1px solid var(--line);gap:6px;min-height:52px}
+.heading{gap:10px}
+.idx{font:600 12px/1.5 Consolas,monospace;letter-spacing:0.03em;color:var(--faint)}
+.link{font-size:12px;color:var(--mut);white-space:nowrap;gap:4px}
+.link .ic{width:14px;height:14px}
+.link:hover{text-decoration:underline}
+.links{gap:10px;display:flex;align-items:center;flex-wrap:wrap}
+.chip{font-size:12px;gap:5px;color:var(--mut);padding:3px 7px;border-radius:5px;background:var(--ghost)}
+.chip .ic{width:13px;height:13px}
+.bg{background-image:radial-gradient(var(--grid) .75px,transparent .9px);background-size:14px 14px;display:flex;flex:1;align-items:center}
+.diagram{width:100%;position:relative;isolation:isolate}
+.node{position:absolute;z-index:1;transform:translate(-50%,-50%);min-height:57px;display:flex;align-items:center;flex-direction:column;justify-content:center;border:1.35px solid var(--rim);border-radius:8px;background:var(--node);box-shadow:var(--shadow);padding:8px 3px;gap:1px}
+.node .label{justify-content:center;font-size:14px;line-height:1.5;white-space:nowrap;font-weight:600;gap:6px}
+.node small{font-size:11.5px;display:block;line-height:1.6}
+.node .ic{color:var(--accent);width:16px;height:16px}
+.node .expand{position:absolute;top:4px;right:5px;font-size:11px;line-height:1;font-weight:500;color:var(--faint)}
+.node:hover,.node.active,.solo:hover{color:var(--accent);border-color:var(--accent);box-shadow:0 0 0 3px var(--tint);background:var(--paper)}
+.node.tone{border-color:#66ac9d;background:var(--tint);color:var(--accent)}
+.node.tone small{color:var(--accent)}
+.node.drop{border-color:#98aaca;background:var(--note);color:var(--blue)}
+.node.drop small{color:var(--blue)}
+
+.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
+.edge{position:absolute;transform:translate(-50%,-50%);width:29px;height:29px;border-radius:50%;display:grid;place-items:center;z-index:3;--edge:var(--accent)}
+.edge .dot{width:13px;height:13px;border-color:var(--edge);background:var(--edge);box-shadow:0 0 0 3px var(--paper)}
+.edge.return{--edge:var(--hot)}
+.edge .cap{position:absolute;bottom:calc(50% + 11px);font-size:12px;line-height:1.35;font-weight:500;white-space:nowrap;color:var(--mut);padding:1px 3px;border-radius:3px;background:var(--paper)}
+.edge.low .cap{bottom:auto;top:calc(50% + 11px)}
+.edge.return .cap{color:var(--hot)}
+.edge.right .cap{left:calc(50% + 13px);top:auto;bottom:auto}
+.edge.left .cap{right:calc(50% + 13px);top:auto;bottom:auto}
+.edge:hover .dot,.edge.active .dot{outline:5px solid color-mix(in srgb,var(--edge) 16%,transparent)}
+.edge:hover .cap,.edge.active .cap{color:var(--edge);font-weight:650}
+.node:hover,.edge:hover,.solo:hover{transition:.13s}
+.edge:focus-visible,.node:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.status{padding:12px 14px;background:var(--paper);border:1px solid var(--line);margin:0 0 15px;border-radius:9px;display:none;flex-wrap:wrap;gap:18px;color:var(--mut);font-size:12px}
+.build .status{display:flex}
+.stage0,.build .edge .stage0{background:var(--paper)}
+.stage1,.build .edge .stage1{background:linear-gradient(90deg,currentColor 50%,var(--paper) 50%);color:var(--accent)}
+.stage3:after{content:'';position:absolute;inset:-5px;border-radius:50%;border:1px solid currentColor}
+.build .edge .stage1{color:var(--edge)}
+.unknown,.build .edge .unknown{border-color:var(--faint);border-style:dashed;background:var(--paper)}
+.hint{font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center}
+.hint .dot{color:var(--accent)}
+.construction{display:none}
+.build .construction{display:flex;gap:2px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:5px}
+.strip{display:flex;gap:2px;align-items:center}
+.strip i{height:6px;width:16px;flex:1;border-radius:2px;background:var(--line)}
+.construction .strip i{width:6px;flex:none;height:5px;border-radius:1px}
+.construction .strip{gap:1px}
+.construction .strip+.strip{margin-left:2px}
+.construction em{font-size:10.5px;color:var(--mut);font-style:normal}
+.soloGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:17px 19px;gap:12px}
+.solo{border:1px solid var(--line);border-radius:8px;display:flex;text-align:left;align-items:center;gap:11px;padding:11px 14px;background:var(--node)}
+.solo .ic{color:var(--mut)}
+.solo>.ic:last-child{width:14px;margin-left:auto}
+.solo b{font-size:13.5px}
+.solo small{display:block;line-height:1.5}
+.solo .construction{justify-content:flex-start}
+.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--faint);font-size:12px;margin-top:18px}
+.plain{padding:14px 19px;font-size:13px;color:var(--mut);line-height:1.7}
+.dialogbar{display:flex;align-items:center;gap:8px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;background:var(--paper)}
+.dialogbar .close{margin-left:auto}
+.dialogbar .crumb{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:13px;color:var(--mut)}
+.dialogbar .btn{padding:5px 9px}
+.close .ic{width:18px;height:18px}
+dialog{width:min(900px,95vw);max-width:100%;max-height:90dvh;padding:0;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 90px #081d3033;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#0d24355c;backdrop-filter:blur(2px)}
+body:has(dialog[open]){overflow:hidden}
+dialog.detail{width:min(630px,95vw)}
+.dlgBody{padding:21px 24px 25px}
+.dlgBody h2{font-size:21px}
+.dlgBody .desc{font-size:14px;color:var(--mut);margin:7px 0 14px;line-height:1.75}
+.dlgBody .bg,.dlgBody .soloGrid{border-radius:9px;border:1px solid var(--line);margin:15px 0}
+.dlgBody .soloGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.detailRows{margin:15px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:96px minmax(0,1fr);font-size:13.5px;line-height:1.75}
+.detailRows>*{padding:11px 0;margin:0;border-bottom:1px solid var(--line)}
+.detailRows dt{color:var(--mut)}
+.detailRows dd{overflow-wrap:anywhere}
+.betweenRows{display:flex;align-items:center;gap:14px;margin:15px 0 17px}
+.betweenRows .btn{flex:1;justify-content:center;white-space:normal;min-height:45px;border-color:var(--rim);background:var(--ghost);font-size:14px}
+.betweenRows .ic{color:var(--mut)}
+.ref{margin:7px 0;background:var(--ghost);border-radius:7px;font-size:12px}
+.ref summary{cursor:pointer;padding:10px 12px;color:var(--mut)}
+.ref pre,.ref code{font-family:inherit;font-size:12px;display:block;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.8;padding:0 15px 13px;max-height:310px;overflow:auto}
+.ref code{font:12px/1.6 Consolas,monospace;color:var(--mut)}
+.groups{margin:14px 0 16px}
+.groups h3{margin-bottom:8px}
+.judge{background:var(--ghost);border-radius:8px;display:grid;gap:9px;font-size:12px;padding:12px 14px;color:var(--mut)}
+.judge .strip{width:84px;flex-shrink:0}
+.judge b{white-space:nowrap;font-weight:550}
+.judge .row{gap:12px}
+.judge p{line-height:1.7}
+.hoverinfo{position:fixed;z-index:30;padding:8px 13px;background:var(--ink);color:var(--paper);font-size:13.5px;line-height:1.75;max-width:min(360px,90vw);pointer-events:none;border-radius:6px;box-shadow:var(--shadow);display:none}
+.badge{color:var(--mut);font-size:12px}
+.link .dot{width:10px;height:10px}
+.xs{display:none}
+
+@media(max-width:1200px){.wrap{padding:0 18px 22px}
+.bar{padding:13px 18px}
+.gridHead{padding:12px 14px}
+.node .label{font-size:13px}
+.node small{font-size:11px}
+.edge .cap{font-size:11.5px}
+.heading{gap:8px}
+#board{gap:13px}
+.legend{gap:14px}
+.soloGrid{padding:13px;gap:10px}
+.solo{padding:10px}
+.links{gap:6px}
+}
+
+@media(max-width:1060px){#board{grid-template-columns:1fr}
+.guide{gap:5px}
+.guide .mut{display:none}
+.soloGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media(max-width:740px){.bar{padding:11px 13px}
+.brand{gap:7px}
+.brand b{font-size:14px}
+.brand .pill,.tools>.pill,.hideSm,.gridHead>.mut{display:none}
+.logo{width:28px;height:28px}
+.logo .ic{width:19px}
+h1{font-size:16px}
+.tools{gap:9px}
+.tools .btn{border:none;width:22px;padding:0}
+.group{font-size:12px;gap:5px}
+.switch{width:25px;padding:2px}
+.switch:after{width:11px;height:11px}
+.build .switch:after{margin-left:10px}
+.wrap{padding:0 10px 20px}
+.guide{min-height:49px}
+.legend{font-size:11px;gap:10px 13px}
+.legend span{gap:5px}
+.solid,.dash{width:18px}
+.guide .ic{width:13px}
+.gridHead{flex-wrap:wrap;padding:10px 12px;min-height:45px}
+.heading{gap:7px}
+.links{gap:5px}
+.heading h2{font-size:15px}
+.chip{font-size:11px;padding:2px 5px}
+.soloGrid,.dlgBody .soloGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:11px}
+.solo{gap:6px;padding:10px 9px}
+.solo .ic:last-child{display:none}
+.solo small{display:none}
+.solo b{font-size:12.5px}
+.status{gap:10px;font-size:11.5px}
+.dialogbar{padding:10px 12px}
+.dlgBody{padding:13px}
+.dlgBody h2{font-size:18px}
+.detailRows{grid-template-columns:76px 1fr;font-size:13px}
+.judge .row{flex-wrap:wrap;gap:6px 9px}
+.judge .strip{width:68px}
+.groups h3{font-size:13px}
+.node .label{font-size:13px}
+.edge .cap{font-size:11px}
+.xs{display:inline}
+.footer{margin:12px 5px;font-size:11px}
+.betweenRows{gap:8px}
+.betweenRows .btn{font-size:13px}
+.title{flex-wrap:wrap}
+.dlgBody .desc{font-size:13px}
+.wrap .pill{font-size:11px}
+.hint{font-size:11.5px}
+}
+
+@media(max-width:400px){.dlgBody [data-diagram=nightFull] .edge .cap{font-size:10.5px}
+.dlgBody [data-diagram=nightFull] .node small{font-size:10px}
+.dlgBody [data-diagram=nightFull] .node .label{font-size:12px}
+}
+.dlgBody .diagram .node{padding:6px 2px}
+.dlgBody .diagram .node .construction em{font-size:10px}
+.lead{font-size:16px;line-height:1.9;margin:13px 0 15px;color:var(--ink)}
+.example{background:var(--tint);color:var(--ink);padding:13px 16px;margin:14px 0;border-radius:9px;line-height:1.85}
+.example b{color:var(--accent);font-size:12.5px}
+.example p{margin-top:3px}
+.caution{font-size:14px;line-height:1.85;margin:14px 0 18px}
+.more{border-top:1px solid var(--line);padding:12px 0 0;margin:17px 0 12px}
+.more summary{font-weight:550;cursor:pointer;font-size:13px;color:var(--mut)}
+.more .judge{margin-top:8px}
+.dlgBody .title h2{line-height:1.45}
+.detailRows dd{font-size:14.5px;line-height:1.8}
+.node small{max-width:100%;white-space:nowrap}
+.node{padding:7px 2px}
+.hoverinfo{line-height:1.8;padding:11px 14px}
+.solo small{line-height:1.6}
+.solo b{font-size:14px}
+.edge .cap{padding:1px 2px}
+.dlgBody .groups .chip{white-space:normal;text-align:left}
+.dlgBody .groups .links{gap:7px}
+.diagram .node .expand{right:3px;top:1px}
+@media(max-width:740px){.lead{font-size:15px}
+.detailRows dd{font-size:14px}
+.solo b{font-size:12.5px}
+.solo small{display:block;font-size:11px}
+.node small{font-size:10.5px}
+.example{padding:10px 12px}
+.more .judge b{font-size:11px}
+.edge .cap{font-size:10.5px}
+}
+@media(max-width:370px){.node small{font-size:10px}
+.node .label{font-size:12px}
+}
+
+.node small,.node .label{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+.node{padding:6px 3px}
+.node .label{font-size:13px}
+.bg{flex-direction:column;justify-content:center}
+
+.crosslinks{display:flex;gap:8px;flex-wrap:wrap;margin:0 16px 12px}
+
+.soloGrid{grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+
+.solo{overflow-wrap:anywhere}
+.solo b{font-size:14px}
+
+.diagram .edge{z-index:2}
+.edge .cap{font-size:11.5px}
+.top .brand b{overflow-wrap:anywhere}
+
+dialog .bg{display:block}
+.heading{flex-wrap:wrap}
+.gridHead{align-items:center}
+
+@media(max-width:600px){.brand{gap:6px;flex-wrap:wrap}
+.tools{flex-shrink:0}
+.brand b{font-size:13px}
+.brand h1{font-size:15px}
+
+.soloGrid,.dlgBody .soloGrid{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr))}
+
+.node .label{font-size:12.5px}
+.edge .cap{font-size:11px}
+.diagram .node small{font-size:11px}
+}
+
+</style>
+<body>
+<header class="top"><div class="bar"><div class="brand"><span id="logo" class="logo"></span><b id="project"></b><span class="slash">/</span><h1>工作流全景图</h1></div><div class="tools"><span class="pill" id="demo"></span><button class="group" data-action="build">建设状态<i class="switch"></i></button><button class="btn theme" data-action="theme" id="theme" title="切换主题"></button></div></div></header>
+
+<main class="wrap"><div class="guide"><div class="legend"><span><i class="box"></i>工作节点</span><span><i class="dot"></i>交接规则</span><span><i class="solid"></i>执行</span><span><i class="dash"></i>条件触发</span><span><b class="loop">↶</b>反馈</span></div><div class="mut">点方格看做法，点圆点看交接。</div></div>
+<div class="status" id="status"></div><div id="board"></div><footer class="footer"><span id="scope"></span><span>只读文档 · 点击不会执行任务</span></footer></main>
+<dialog id="modal"></dialog><div class="hoverinfo" id="tip"></div>
+<!-- 只替换以下 data 区块。全部示例均为虚构，不携带到正式成果。 -->
+<script id="data" type="application/json">
+{
+  "project": "示例周刊",
+  "version": "虚构样本 A",
+  "scope": "从交稿到交样及后台排版。不含发行，未运行真实任务。",
+  "sections": [
+    "edit",
+    "typeset",
+    "library"
+  ],
+  "sources": {
+    "guide": {
+      "where": "虚构《编校说明》§2",
+      "text": "编辑收齐正文和图片后送审。通过的稿件交排版，校对发现错误就退回原稿重排。"
+    },
+    "job": {
+      "where": "虚构《排版任务说明》§1",
+      "text": "送排时只登记任务编号。后台按选定用途生成纸样或网页样稿，也可以两种都选。只有选中的版本全部生成成功，才通知校对。"
+    },
+    "help": {
+      "where": "虚构《查询手册》",
+      "text": "编辑可以随时翻阅词表或联系作者。"
+    }
+  },
+  "nodes": [
+    {
+      "id": "edit",
+      "name": "编校主线",
+      "short": "从收稿到交样",
+      "what": "按一篇稿件的编号核对送审、排版和校对过程。",
+      "example": "插图有误时退回排版，保留原稿号。",
+      "refs": [
+        "guide"
+      ],
+      "wide": true,
+      "tag": "按稿件跟进",
+      "columns": [
+        "collect",
+        "approve",
+        "typeset",
+        "check"
+      ]
+    },
+    {
+      "id": "collect",
+      "name": "收稿",
+      "short": "核对正文和图件",
+      "what": "编辑确认稿件和附件齐全，给稿件分配编号。",
+      "example": "收到了正文却没有插图，就先请作者补交。",
+      "refs": [
+        "guide"
+      ],
+      "levels": [
+        1,
+        2,
+        null
+      ],
+      "proof": "示例手册写明收稿要求，实际使用待核实。"
+    },
+    {
+      "id": "approve",
+      "name": "审稿",
+      "short": "判断能否送排",
+      "what": "编辑核对内容和图注，决定能否交给排版人员。",
+      "example": "图注写错人名时，先退给作者更正。",
+      "refs": [
+        "guide"
+      ]
+    },
+    {
+      "id": "typeset",
+      "name": "后台排版",
+      "short": "按用途生成样稿",
+      "what": "系统接到送排请求后先登记任务，再按勾选的用途生成文件。",
+      "example": "只勾纸样时不用等网页。两种都选时要等两份都成功。",
+      "refs": [
+        "job"
+      ],
+      "columns": [
+        "register",
+        [
+          "print",
+          "web"
+        ],
+        "ready"
+      ],
+      "tag": "可同时选两种",
+      "note": "收到任务编号只能说明已经受理。"
+    },
+    {
+      "id": "check",
+      "name": "校对",
+      "short": "逐页检查成品",
+      "what": "校对人员对照原稿检查样稿，发现排版问题就退回。",
+      "example": "第三页插图被裁掉时，附上页码和截图退回。",
+      "refs": [
+        "guide"
+      ]
+    },
+    {
+      "id": "register",
+      "name": "登记任务",
+      "short": "记录稿号和用途",
+      "what": "把本次选定的输出格式和原稿版本一起保存。",
+      "example": "同一稿件重新送排时要能分清新旧任务。",
+      "refs": [
+        "job"
+      ]
+    },
+    {
+      "id": "print",
+      "name": "生成纸样",
+      "short": "输出打印文件",
+      "what": "按选定纸张尺寸生成用于校对的文件。",
+      "example": "双栏版式要检查图注是否跟在图片下面。",
+      "refs": [
+        "job"
+      ]
+    },
+    {
+      "id": "web",
+      "name": "生成网页",
+      "short": "输出网页预览",
+      "what": "把同一版本的内容排成网页。",
+      "example": "小屏幕上长标题可以换行。",
+      "refs": [
+        "job"
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "核对文件",
+      "short": "收齐所选版本",
+      "what": "按任务号找齐需要的文件，再通知校对。",
+      "example": "选了两种格式，只收到一份时还不能交付。",
+      "refs": [
+        "job"
+      ]
+    },
+    {
+      "id": "library",
+      "name": "随时可用的资料",
+      "short": "按需要查阅",
+      "what": "读者可随时查询资料，查询顺序不受编校流程限制。",
+      "example": "有不确定的写法时查词表。",
+      "refs": [
+        "help"
+      ],
+      "items": [
+        "lexicon",
+        "contacts"
+      ],
+      "tag": "无固定顺序"
+    },
+    {
+      "id": "lexicon",
+      "name": "词表",
+      "short": "核实统一写法",
+      "what": "查找约定的术语和拼写。",
+      "example": "核对同一个地名是否有两种写法。",
+      "refs": [
+        "help"
+      ],
+      "related": [
+        "contacts"
+      ]
+    },
+    {
+      "id": "contacts",
+      "name": "作者通讯录",
+      "short": "查找联络方式",
+      "what": "在允许范围内查找负责作者。",
+      "example": "需要更正图注时先找对应作者。",
+      "refs": [
+        "help"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "received",
+      "from": "collect",
+      "to": "approve",
+      "kind": "normal",
+      "short": "资料齐全",
+      "ask": "交给编辑的资料齐了吗？",
+      "when": "正文和图片已收齐。",
+      "give": "稿号、正文和图件。",
+      "next": "按稿号核对图注。",
+      "back": "缺图时请作者补交。",
+      "refs": [
+        "guide",
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "accepted",
+      "from": "approve",
+      "to": "typeset",
+      "kind": "normal",
+      "short": "允许送排",
+      "ask": "什么时候可以排版？",
+      "when": "编辑批准了当前稿件。",
+      "give": "确认过的版本和所需输出格式。",
+      "next": "按稿号登记任务。",
+      "back": "稿件有变化时重新核对版本。",
+      "refs": [
+        "guide",
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "handover",
+      "from": "typeset",
+      "to": "check",
+      "kind": "normal",
+      "short": "样稿齐全",
+      "ask": "能通知校对了吗？",
+      "when": "已选的样稿全部生成完毕。",
+      "give": "稿号、原稿版本和样稿位置。",
+      "next": "对照原稿检查样稿。",
+      "back": "有缺页时退回排版。",
+      "refs": [
+        "guide",
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "redo",
+      "from": "check",
+      "to": "typeset",
+      "kind": "back",
+      "short": "重新排版",
+      "ask": "哪些问题需要重排？",
+      "when": "校对发现排版错误。",
+      "give": "页码、截图和应有的效果。",
+      "next": "改正排版后重新交样。",
+      "back": "原文有误交编辑复核。",
+      "refs": [
+        "guide",
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "paper",
+      "from": "register",
+      "to": "print",
+      "kind": "if",
+      "short": "选了纸样",
+      "ask": "需要生成纸样吗？",
+      "when": "勾选了纸样。",
+      "give": "稿号、原稿和尺寸。",
+      "next": "生成可打印文件。",
+      "back": "尺寸缺失时等编辑补齐。",
+      "refs": [
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "online",
+      "from": "register",
+      "to": "web",
+      "kind": "if",
+      "short": "选了网页",
+      "ask": "需要网页样稿吗？",
+      "when": "勾选了网页。",
+      "give": "稿号和原稿。",
+      "next": "生成网页预览。",
+      "back": "模板加载失败时标记失败。",
+      "refs": [
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "paper-ok",
+      "from": "print",
+      "to": "ready",
+      "kind": "normal",
+      "short": "纸样就绪",
+      "ask": "纸样能交付吗？",
+      "when": "纸样生成成功。",
+      "give": "文件位置和任务号。",
+      "next": "按任务号核对版本。",
+      "back": "文件打不开就退回重排。",
+      "refs": [
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "web-ok",
+      "from": "web",
+      "to": "ready",
+      "kind": "normal",
+      "short": "网页就绪",
+      "ask": "网页能交付吗？",
+      "when": "网页生成成功。",
+      "give": "预览位置和任务号。",
+      "next": "检查所选版本是否已经齐全。",
+      "back": "缺少内容时先查失败记录。",
+      "refs": [
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    }
+  ]
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const btn=(s,a,v,c="btn")=>'<button class="'+c+'" data-action="'+a+'" data-val="'+esc(v)+'">'+s+'</button>';
+const icons={logo:"M9 2h6v5H9zM2 16h6v5H2zM16 16h6v5h-6zM12 7v5H5v4m7-4h7v4",moon:"M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",sun:"M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",arrow:"M4 12h16m-6-6 6 6-6 6"};
+const ic=k=>'<svg class="ic" viewBox="0 0 24 24"><path d="'+icons[k]+'"/></svg>';
+const modal=$("modal"),stack=[],nodes=new Map(),edges=new Map(),panels=new Map();
+let D,build=false;
+const states=["待建设","已成文","已采用","已验证"],levels=["通用方法","项目规则","实际使用"];
+const requireValue=(ok,msg)=>{if(!ok)throw Error(msg)};
+const cols=n=>(n.columns||[]).map(a=>Array.isArray(a)?a:[a]);
+const children=n=>[...cols(n).flat(),...(n.items||[])];
+const related=id=>D.edges.filter(e=>e.from===id||e.to===id);
+const dot=s=>'<i class="dot '+(s==null?'unknown':'stage'+s)+'"></i>';
+const strip=n=>'<span class="strip">'+["#3878d3","#259ca1","#7962c5","#2a9c70"].map((c,i)=>'<i style="'+(n>i?'background:'+c:'')+'"></i>').join("")+'</span>';
+function validate(){
+  const idOK=id=>typeof id==="string"&&/^[a-z][a-z0-9_-]*$/.test(id);
+  const fields=(o,keys)=>keys.forEach(k=>requireValue(typeof o[k]==="string"&&o[k].trim(),(o.id||"地图")+" 缺少 "+k));
+  fields(D,["project","version","scope"]);
+  for(const [k,r] of Object.entries(D.sources)){requireValue(idOK(k),"来源标识不合法");fields(r,["where"])}
+  for(const o of [...D.nodes,...D.edges]){
+    requireValue(idOK(o.id)&&!nodes.has(o.id)&&!edges.has(o.id),"标识重复或不合法 "+o.id);
+    requireValue(o.refs?.length&&o.refs.every(k=>Object.hasOwn(D.sources,k)),"请核实来源 "+o.id);
+    if(D.nodes.includes(o)){
+      fields(o,["name","short","what","example"]); nodes.set(o.id,o);
+      requireValue(!o.levels||(o.levels.length===3&&o.levels.every(k=>k===null||[0,1,2,3,4].includes(k))&&o.proof),"请核对三项建设依据 "+o.id);
+      requireValue(cols(o).every(c=>c.length===1||c.length===2),"每列安排一到两个节点 "+o.id);
+      requireValue(new Set(children(o)).size===children(o).length,"区域内节点重复 "+o.id);
+    }else{
+      fields(o,["short","ask","when","give","next","back"]);
+      requireValue(["normal","if","back","jump"].includes(o.kind)&&nodes.has(o.from)&&nodes.has(o.to),"请核对连接端点或类型 "+o.id);
+      requireValue(o.stage==null||([0,1,2,3].includes(o.stage)&&o.proof),"请补交接状态依据 "+o.id);
+      edges.set(o.id,o);
+    }
+  }
+  const seen=new Set(),visiting=new Set();
+  function visit(k){
+    requireValue(nodes.has(k)&&!visiting.has(k),"节点不存在或父子循环 "+k);
+    if(seen.has(k))return;
+    visiting.add(k);
+    const n=nodes.get(k);
+    for(const r of n.related||[])requireValue(nodes.has(r),"关联资料不存在 "+r);
+    children(n).forEach(visit);
+    visiting.delete(k);seen.add(k);
+  }
+  requireValue(D.sections.length&&new Set(D.sections).size===D.sections.length,"首页分区为空或重复");
+  D.sections.forEach(visit);
+  for(const k of nodes.keys())requireValue(seen.has(k),"从首页找不到 "+k);
+  for(const e of edges.values())if(e.kind!=="jump"){
+    const owners=D.nodes.filter(n=>cols(n).flat().includes(e.from)&&cols(n).flat().includes(e.to));
+    requireValue(owners.length===1,"请为连接指定唯一局部流程，跨区用 jump "+e.id);
+    const o=owners[0],a=cols(o).findIndex(c=>c.includes(e.from)),b=cols(o).findIndex(c=>c.includes(e.to));
+    requireValue(e.kind==="back"?a>b:b===a+1,"请核对列顺序或改用跳转 "+e.id);
+    const list=panels.get(o.id)||[];
+    requireValue(!list.some(x=>(x.from===e.from&&x.to===e.to)||(x.kind==="back"&&e.kind==="back")),"请拆分重复或多重回路 "+e.id);
+    list.push(e);panels.set(o.id,list);
+  }
+}
+function tiny(n){
+  return '<span class="construction">'+(n.levels?n.levels.map(strip).join(""):"<em>未单独评估</em>")+'</span>';
+}
+function cell(k){
+  const n=nodes.get(k);
+  return '<span class="label">'+esc(n.name)+'</span><small>'+esc(n.short)+'</small>'+tiny(n);
+}
+function content(n){
+  let h=n.columns?.length?'<div class="bg"><div class="diagram" data-key="'+n.id+'"></div></div>':"";
+  if(n.items?.length)h+='<div class="soloGrid">'+n.items.map(k=>btn('<div><b>'+esc(nodes.get(k).name)+'</b><small>'+esc(nodes.get(k).short)+'</small>'+tiny(nodes.get(k))+'</div>','node',k,'solo')).join("")+'</div>';
+  const ids=[n.id,...children(n)];
+  const jumps=D.edges.filter(e=>e.kind==="jump"&&ids.includes(e.from));
+  if(jumps.length)h+='<div class="crosslinks">'+jumps.map(e=>btn(esc(e.short)+" ↗","edge",e.id,"chip")).join("")+'</div>';
+  return h||'<p class="plain">'+esc(n.what)+'</p>';
+}
+function home(){
+  $("board").innerHTML=D.sections.map((id,i)=>{
+    const n=nodes.get(id);
+    return '<section class="panel '+(n.wide?"full":"")+'"><div class="gridHead"><div class="heading"><span class="idx">'+String(i+1).padStart(2,"0")+'</span><h2>'+esc(n.name)+'</h2>'+(n.tag?'<span class="pill '+["green","blue","violet",""][i%4]+'">'+esc(n.tag)+'</span>':'')+'</div>'+btn("展开 ›","node",id,"link")+'</div>'+content(n)+'</section>';
+  }).join("");
+  $("board").querySelectorAll(".diagram").forEach(draw);
+}
+// 列只决定位置。仅按已写明的交接绘制方向和圆点。
+function draw(box){
+  const id=box.dataset.key,cs=cols(nodes.get(id)),links=panels.get(id)||[],width=box.clientWidth;
+  if(!width)return;
+  const count=cs.length,split=cs.some(c=>c.length>1),loop=links.some(e=>e.kind==="back");
+  const vertical=width<Math.max(505,count*188-48),row=build?82:60;
+  const depth=vertical?row+64:width/count,rail=vertical&&loop?54:0;
+  const span=vertical?width-rail:split?2*(row+42):row+50;
+  const height=vertical?depth*count:span+(loop?45:0);
+  const pos=new Map(),uid=(box.closest("dialog")?"pop":"main")+id;
+  let boxes="",lines="",spots="";
+  const arrow=(key,color)=>'<marker id="'+uid+key+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="'+color+'"/></marker>';
+  cs.forEach((col,i)=>col.forEach((k,j)=>{
+    const u=depth*(i+.5),v=rail+span*(j+.5)/col.length;
+    const w=vertical?Math.min(196,span/col.length-22):Math.min(197,depth-82);
+    const x=vertical?v:u,y=vertical?u:v,n=nodes.get(k);
+    pos.set(k,{u,v,a:vertical?row/2:w/2,b:vertical?w/2:row/2});
+    boxes+='<button class="node '+(n.focus?'tone':'')+'" data-action="node" data-val="'+k+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;min-height:'+row+'px">'+(children(n).length?'<span class="expand">＋</span>':'')+cell(k)+'</button>';
+  }));
+  const xy=(u,v)=>vertical?[v,u]:[u,v];
+  for(const e of links){
+    const a=pos.get(e.from),b=pos.get(e.to),rev=e.kind==="back";
+    let path,u,v,side="";
+    if(rev){
+      const sign=vertical?-1:1;
+      u=(a.u+b.u)/2;v=vertical?22:span+10;
+      path=[[a.u,a.v+sign*a.b],[a.u,v],[b.u,v],[b.u,b.v+sign*(b.b+2)]];
+      side=vertical?"right":"low";
+    }else{
+      const l=a.u+a.a,r=b.u-b.a-2,m=(l+r)/2;
+      const near=a.v===b.v||Math.abs(a.v-(rail+span/2))<1;
+      v=near?b.v:a.v;
+      const bend=near?l+15:r-15;
+      path=[[l,a.v],[bend,a.v],[bend,b.v],[r,b.v]];
+      u=a.v===b.v?m:near?(bend+r)/2:(l+bend)/2;
+      side=vertical?(v>rail+span/2?"left":"right"):(v>span/2?"low":"");
+    }
+    const [x,y]=xy(u,v);
+    lines+='<path d="M'+path.map(pair=>xy(...pair).join(" ")).join(" L")+'" fill="none" stroke="'+(rev?'var(--hot)':'var(--wire)')+'" stroke-width="1.7" stroke-linejoin="round" '+(e.kind==="normal"?'':'stroke-dasharray="5 4"')+' marker-end="url(#'+uid+(rev?"b":"a")+')"/>';
+    spots+='<button class="edge '+(rev?'return ':'')+side+'" data-action="edge" data-val="'+e.id+'" style="left:'+x+'px;top:'+y+'px">'+dot(e.stage)+'<span class="cap">'+esc(e.short)+'</span></button>';
+  }
+  box.style.height=height+"px";
+  box.innerHTML='<svg class="wires"><defs>'+arrow("a","var(--wire)")+arrow("b","var(--hot)")+'</defs>'+lines+'</svg>'+boxes+spots;
+}
+function sources(o){
+  return '<div class="groups"><h3>依据</h3>'+o.refs.map(k=>{
+    const r=D.sources[k];
+    return '<details class="ref"><summary>'+esc(r.where)+'</summary><pre>'+esc(r.text||"仅提供定位，未附原文。")+'</pre></details>';
+  }).join("")+'</div>';
+}
+function judge(o){
+  const level=o.from?'<div class="row">'+dot(o.stage)+esc(states[o.stage]||"待核实")+'</div>':levels.map((l,i)=>'<div class="row">'+l+strip(o.levels?.[i])+(o.levels?.[i]==null?"待核实":["未确认进度","已梳理","已成文","已确认","已验证"][o.levels[i]])+'</div>').join("");
+  return '<details class="more"><summary>建设情况</summary><div class="judge">'+level+esc(o.proof||"未单独核实。")+'</div></details>';
+}
+function group(title,body){
+  return body?'<div class="groups"><h3>'+title+'</h3><div class="links">'+body+'</div></div>':"";
+}
+const peer=id=>btn(esc(nodes.get(id).name),"node",id);
+function nodeInfo(n){
+  const links=related(n.id).map(e=>btn((e.from===n.id?'→ ':'← ')+esc(e.short),"edge",e.id,"chip")).join("");
+  const refs=(n.related||[]).map(peer).join("");
+  return '<h2>'+esc(n.name)+'</h2><p class="lead">'+esc(n.what)+'</p>'+(children(n).length?content(n):"")+'<div class="example"><b>举个例子</b><p>'+esc(n.example)+'</p></div><p class="caution">'+esc(n.note)+'</p>'+group("前后步骤",links)+group("也可以看看",refs)+judge(n)+sources(n);
+}
+function edgeInfo(e){
+  const fields=[["何时继续",e.when],["需要什么",e.give],["接着做什么",e.next],["遇到问题",e.back],["变化影响",e.impact]];
+  return '<h2>'+esc(e.ask)+'</h2><div class="betweenRows">'+peer(e.from)+ic("arrow")+peer(e.to)+'</div><dl class="detailRows">'+fields.filter(a=>a[1]).map(([t,v])=>'<dt>'+t+'</dt><dd>'+esc(v)+'</dd>').join("")+'</dl>'+judge(e)+sources(e);
+}
+function show(){
+  $("tip").style.display="none";
+  const o=stack.at(-1);
+  if(!o){modal.close();return}
+  modal.className=children(o).length?"":"detail";
+  modal.innerHTML='<div class="dialogbar">'+btn(stack.length>1?"← 返回":"← 全景图","back","")+'<span class="crumb">'+stack.slice(-3).map(x=>esc(x.name||x.short)).join(" / ")+'</span>'+btn("关闭","close","","btn close")+'</div><div class="dlgBody">'+(edges.has(o.id)?edgeInfo(o):nodeInfo(o))+'</div>';
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+  modal.querySelectorAll(".diagram").forEach(draw);
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("[data-action]");
+  if(!b)return;
+  const {action,val}=b.dataset;
+  if(action==="theme"){$("theme").innerHTML=ic(document.body.classList.toggle("dark")?"sun":"moon");return}
+  if(action==="build"){build=document.body.classList.toggle("build");home();return}
+  if(action==="back")stack.pop();
+  else if(action==="close")stack.length=0;
+  else stack.push(action==="edge"?edges.get(val):nodes.get(val));
+  show();
+});
+modal.addEventListener("cancel",ev=>{ev.preventDefault();stack.pop();show()});
+modal.addEventListener("click",ev=>{
+  if(ev.target!==modal)return;
+  const r=modal.getBoundingClientRect();
+  if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom){stack.length=0;show()}
+});
+document.addEventListener("pointerover",ev=>{
+  const q=ev.target.closest(".edge,.node,.solo");
+  if(!q||modal.open||ev.pointerType==="touch")return;
+  const id=q.dataset.val,t=$("tip"),r=q.getBoundingClientRect();
+  t.textContent=nodes.get(id)?.what||edges.get(id).ask;
+  t.style.display="block";
+  t.style.left=Math.max(6,Math.min(innerWidth-t.offsetWidth-8,r.x+r.width/2-t.offsetWidth/2))+"px";
+  t.style.top=(r.bottom+t.offsetHeight+12<innerHeight?r.bottom+8:r.top-t.offsetHeight-26)+"px";
+});
+document.addEventListener("pointerout",()=>{$("tip").style.display="none"});
+window.addEventListener("scroll",()=>{$("tip").style.display="none"});
+window.addEventListener("resize",()=>document.querySelectorAll(".diagram").forEach(draw));
+try{
+  D=JSON.parse($("data").textContent);validate();
+  $("project").textContent=D.project;
+  document.title=D.project+" · 工作流全景图";
+  $("demo").textContent=D.version;
+  $("scope").textContent=D.version+" · "+D.scope;
+  $("logo").innerHTML=ic("logo");$("theme").innerHTML=ic("moon");
+  $("status").innerHTML='<b>交接状态</b>'+[...states,"待核实"].map((t,i)=>'<span class="hint">'+dot(i===4?null:i)+t+'</span>').join("")+'<small>方格下方依次为通用方法、项目规则、实际使用。点开查看依据。</small>';
+  home();
+}catch(err){
+  $("board").textContent="地图资料需要修正。"+err.message;
+  document.querySelector('[data-action="build"]').disabled=true;
+}
+</script>
+</body></html>
