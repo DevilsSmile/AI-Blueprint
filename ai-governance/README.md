@@ -33,7 +33,9 @@
 
 ## 独立使用与移植
 
-工具只依赖Node内置模块。src与CLI维护实现，docs维护协议，tasks维护巡检配置，project保存正式配置，runtime保存使用统计及短期锁。复制本文件、cli.mjs、src/、docs/、所需tasks/与tests/；不要复制来源项目project/和runtime/。仅接收蓝图并由AI生成项目正文时，不要求复制本工具；选择接入使用统计或轻量检查脚本时，按[配置协议](docs/operations.md#配置与接入)在授权范围准备正式配置，再运行status校验。默认不将ai-governance作为被审对象，明确自治理授权也不自动扩大配置范围。
+仅迁移通用巡检时，交付 `tasks/general/` 和 `docs/` 的方法与配套协议，按实际成员生成 `tasks/README.md`。去除来源项目的采用声明和本地绑定，目标接收时从当地入口核对。专业任务按选组另带。只读基础调查可直接使用原文，无须 CLI、Node、Git 或源项目配置。需要脚本时才按下列协议接入。
+
+工具只依赖Node内置模块。src与CLI维护实现，docs维护协议，tasks维护巡检配置，project保存正式配置，runtime保存使用统计及短期锁。复制本文件、cli.mjs、src/、docs/、所需tasks/与tests/；不要复制来源项目project/和runtime/。仅接收蓝图并由AI生成项目正文时，不要求复制工具实现；选择接入使用统计或轻量检查脚本时，按[配置协议](docs/operations.md#配置与接入)在授权范围准备正式配置，再运行status校验。默认不将ai-governance作为被审对象，明确自治理授权也不自动扩大配置范围。
 
 [规则](docs/rules.md)、[巡检方法](docs/inspection.md)和[操作说明](docs/operations.md)分别承担唯一正文。
 

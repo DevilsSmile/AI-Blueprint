@@ -39,6 +39,9 @@
 - [D-010 分批建设时怎样表示进度](project-adoption.md#d-010-分批建设时怎样表示进度)
 - [D-011 为什么迁移交付与目标接收分开](project-adoption.md#d-011-迁移交付与目标接收)
 - [D-012 为什么完整换版，又要保留当地独立能力](project-adoption.md#d-012-完整换版与副本修改)
+- [D-013 为什么用对话和示例引导使用者](project-adoption.md#d-013-对话引导与提示词示例)
+- [D-014 为什么交付包必须退出](project-adoption.md#d-014-临时交付与长期承接)
+- [D-015 为什么随包提供通用巡检](project-adoption.md#d-015-通用巡检与专业巡检)
 
 ## 如何回查
 
