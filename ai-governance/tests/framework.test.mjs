@@ -6,9 +6,24 @@ import test from 'node:test';
 import { matches, loadProject, validateConfig, configPath } from '../src/project.mjs';
 import { discover } from '../src/discovery.mjs';
 import { buildGraph } from '../src/graph.mjs';
+import { declaration, references } from '../src/markdown.mjs';
 import { hashText } from '../src/filesystem.mjs';
 import { main } from '../cli.mjs';
 import { makeConfig } from './config-fixture.mjs';
+
+test('手册隐藏声明沿用顶部唯一声明协议，保留引用且拒绝混合、重复与提前闭合', () => {
+  const doc = declared('手册', metadata([{ path: 'docs/start.md', relation: '引导' }]));
+  const hidden = doc.replace('document-metadata -->', 'document-metadata').replace('<!-- /document-metadata', '/document-metadata');
+  const parse = s => declaration(s, 'docs/manual.md');
+  const result = parse(hidden.replaceAll('\n', '\r\n'));
+  assert.equal(result.status, 'valid');
+  assert.deepEqual(result, parse(doc));
+  assert.deepEqual(references(hidden, result, 10).refs.map(r => r.raw), ['docs/start.md', 'docs/root.md', 'docs/root.md']);
+  for (const invalid of [doc + '\n' + hidden, hidden.replace('/document-metadata', '<!-- /document-metadata'),
+    hidden.replace('样本职责', '-->'), hidden.replace('样本职责', '<!--'), '正文\n' + hidden]) {
+    assert.equal(parse(invalid).status, 'invalid');
+  }
+});
 
 async function fixture(t) {
   const root = await mkdtemp(path.join(tmpdir(), 'SourceProject-governance-portable-'));

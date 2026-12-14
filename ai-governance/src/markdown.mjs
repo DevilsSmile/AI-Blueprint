@@ -1,6 +1,9 @@
 // 共享 Markdown 声明、引用和闭环解析；不读盘，不产生审核结论。
 const marker = '<!-- document-metadata -->';
 const endMarker = '<!-- /document-metadata -->';
+// 手册用一条跨行 HTML 注释包住同样的 JSON 围栏，避免渲染出维护字段。
+const hiddenMarker = '<!-- document-metadata';
+const hiddenEndMarker = '/document-metadata -->';
 const natures = ['规范与方法', '事实与工作对象', '方案与安排', '过程与证据', '索引与导航', '参考资料'];
 const layers = ['通用蓝图', '项目映射与认知入口', '项目工作流', '工作对象与任务安排', '执行与检查记录'];
 const lives = ['草稿', '维护中', '冻结', '归档'];
@@ -11,12 +14,17 @@ const object = value => value && typeof value === 'object' && !Array.isArray(val
 export function declaration(content, source, { blueprintRoots = ['ai-blueprint/README.md'], skillRoots = ['.agents/skills'] } = {}) {
   const normalized = content.replace(/\r\n/g, '\n').replace(/^\uFEFF/, '');
   const visible = outsideCode(normalized);
-  const starts = visible.split('\n').filter(line => line === marker).length;
-  const ends = visible.split('\n').filter(line => line === endMarker).length;
+  const lines = visible.split('\n');
+  const starts = lines.filter(line => line === marker || line === hiddenMarker).length;
+  const ends = lines.filter(line => line === endMarker || line === hiddenEndMarker).length;
   if (!starts && !ends) return { status: 'not-declared', value: null,
     format: skillRoots.some(root => source.startsWith(root + '/')) ? 'existing-skill-contract' : 'legacy-or-undeclared' };
-  const match = normalized.match(/^# [^\n]+\n\n<!-- document-metadata -->\n```json\n([\s\S]*?)\n```\n<!-- \/document-metadata -->(?:\n|$)/);
+  const hidden = lines[2] === hiddenMarker;
+  const match = hidden
+    ? normalized.match(/^# [^\n]+\n\n<!-- document-metadata\n```json\n([\s\S]*?)\n```\n\/document-metadata -->(?:\n|$)/)
+    : normalized.match(/^# [^\n]+\n\n<!-- document-metadata -->\n```json\n([\s\S]*?)\n```\n<!-- \/document-metadata -->(?:\n|$)/);
   if (starts !== 1 || ends !== 1 || !match) return { status: 'invalid', value: null, errors: ['声明位置、标记数量或 JSON 围栏不符合协议'] };
+  if (hidden && /<!--|--!?>/.test(match[1])) return { status: 'invalid', value: null, errors: ['隐藏声明中不能嵌套或提前结束 HTML 注释'] };
   let value;
   try { value = JSON.parse(match[1]); } catch (error) { return { status: 'invalid', value: null, errors: [error.message] }; }
   if (!object(value)) return { status: 'invalid', value: null, errors: ['声明必须为对象'] };
