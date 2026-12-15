@@ -8,6 +8,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const config = fileURLToPath(new URL('./config/', import.meta.url));
 const blueprint = 'ai-blueprint/README.md';
 const cookbook = 'ai-cookbook/README.md';
+const manualCatalog = 'ai-manual/guide/catalog.js';
 const tasks = 'ai-governance/tasks/';
 const map = 'tools/workflow-map/';
 const sha = (input) => createHash('sha256').update(input).digest('hex');
@@ -67,6 +68,8 @@ function permitted(file, id) {
     );
   return (
     file === cookbook ||
+    file === 'ai-manual/architecture.html' ||
+    (file.startsWith('ai-manual/guide/') && common.required.includes(file)) ||
     mapFiles.some((f) => file === map + f) ||
     /^(?:ai-blueprint|ai-manual|ai-governance\/(?:docs|tasks\/general))\/.+\.md$/.test(file) ||
     /^ai-governance\/(?:README\.md|cli\.mjs|\.gitignore|(?:src|tests)\/.+\.mjs)$/.test(file)
@@ -102,8 +105,25 @@ function collect(base, spec) {
   return [...files].sort();
 }
 
+// 目录数据在浏览器中由本地脚本加载。发行端只解析 JSON，不执行手册代码。
+function parseCatalog(text) {
+  const match = /^const catalog = (\{[\s\S]*\});$/.exec(text.trim());
+  ensure(match, '手册目录数据格式错误');
+  return JSON.parse(match[1]);
+}
+
 function convert(file, source, selected) {
   let s = source;
+  if (file === manualCatalog) {
+    const entries = parseCatalog(s);
+    for (const path of Object.keys(entries)) {
+      const domain =
+        path.match(/^ai-cookbook\/([^/]+)\//)?.[1] ??
+        path.match(/^ai-governance\/tasks\/professional-([^/]+)\//)?.[1];
+      if (domain && !selected.some((item) => item.id === domain)) delete entries[path];
+    }
+    return 'const catalog = ' + JSON.stringify(entries, null, 2) + ';\n';
+  }
   if (file === 'ai-blueprint/decisions/architecture.md') s = s.replace('SourceProject 第三版', '原始项目第三版');
   if (file.startsWith('ai-governance/tests/')) s = s.replaceAll('SourceProject-', 'Blueprint-');
   if (file === blueprint) {
@@ -181,6 +201,47 @@ AI 先核对同目录的[交付清单](manifest.md)、[蓝图身份](ai-blueprin
 `;
 }
 
+// 检查图表的声明、下钻目标和相邻行连线。公共包必须能完全脱离专业配方运行。
+function checkDiagrams(files, entries) {
+  const html = utf8(files.get('ai-manual/architecture.html'));
+  const topics = new Map();
+  for (const [path, bytes] of files) {
+    if (!path.startsWith('ai-manual/guide/diagrams/')) continue;
+    const match = /^diagrams\.([a-z]+) = (\{[\s\S]*\});$/.exec(utf8(bytes).trim());
+    ensure(match && path.endsWith('/' + match[1] + '.js'), '流程图名称或数据错误 ' + path);
+    ensure(html.includes('src="' + path.slice('ai-manual/'.length) + '"'), '手册未载入流程图 ' + path);
+    topics.set(match[1], JSON.parse(match[2]));
+  }
+  ensure(topics.has('architecture') && topics.has('evolution'), '缺少流程图主入口');
+  for (const [id, graph] of topics) {
+    const rows = new Map();
+    ensure(graph.title && graph.summary && graph.group && graph.rows.length, '流程图说明不完整 ' + id);
+    graph.rows.forEach((row, index) => {
+      ensure(row.length, '空白图层 ' + id);
+      for (const n of row) {
+        ensure(/^[a-z][a-z0-9-]*$/.test(n.id) && !rows.has(n.id), '流程节点标识错误 ' + id);
+        ensure(
+          n.path ? Object.hasOwn(entries, n.path) : n.title && n.note,
+          '缺少流程节点说明 ' + id + '/' + n.id,
+        );
+        ensure(!n.open || topics.has(n.open), '子图不存在 ' + n.open);
+        rows.set(n.id, index);
+      }
+    });
+    const connected = new Set();
+    for (const { from, to, type } of graph.edges) {
+      const distance = rows.get(to) - rows.get(from);
+      ensure(
+        type === 'back' ? distance < 0 : Math.abs(distance) === 1,
+        '流程图连线无效 ' + id + '/' + from + ' → ' + to,
+      );
+      connected.add(from);
+      connected.add(to);
+    }
+    ensure(connected.size === rows.size, '有孤立流程节点 ' + id);
+  }
+}
+
 // 复用治理框架的链接、声明与锚点解析。所有依据都必须能在本包中找到。
 function checkContent(files) {
   const keys = new Set(),
@@ -206,6 +267,27 @@ function checkContent(files) {
     const text = utf8(bytes);
     ensure(text.trim(), '空文件 ' + file);
     if (file.endsWith('.json')) JSON.parse(text);
+    if (file === 'ai-manual/architecture.html') {
+      for (const [, dep] of text.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)) {
+        ensure(dep.startsWith('guide/'), '手册依赖须随包提供 ' + dep);
+        link(file, dep);
+      }
+    }
+    if (file === manualCatalog) {
+      const entries = parseCatalog(text);
+      checkDiagrams(files, entries);
+      for (const key of ['ai-blueprint/', 'ai-manual/', 'ai-cookbook/', 'ai-docs/', 'ai-governance/', map]) {
+        ensure(Object.hasOwn(entries, key), '缺少手册入口 ' + key);
+      }
+      for (const [path, item] of Object.entries(entries)) {
+        const parent = posix.dirname(path) + '/';
+        if (parent !== './' && parent !== 'tools/')
+          ensure(Object.hasOwn(entries, parent), '缺少手册上级目录 ' + path);
+        ensure(item.title && item.what && item.example, '手册节点不完整 ' + path);
+        if (item.related) ensure(Object.hasOwn(entries, item.related), '手册关联节点失效 ' + path);
+        if (path.endsWith('.md') && !path.startsWith('ai-docs/')) link(file, path, true);
+      }
+    }
     if (file.endsWith('.mjs')) {
       for (const [, dep] of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"](\.[^'"]+)['"]/g))
         link(file, dep);
@@ -235,7 +317,7 @@ function manifest(record) {
 - 批次 \`${record.batch}\`，专业领域为${record.domains.map((d) => d.name).join('、') || '无（仅公共包）'}。
 - 公共能力包含蓝图构建与升级、协作与会话、Git 管理、决策与文档治理、项目管家、通用巡检、全景图和产品手册。各领域共用公共文件。具体成员及交付位置见下方 \`files\`，按领域标识归属。
 - 纯文档阅读无须安装。Git、会话和专业工作按当地环境启用。全景图和治理脚本需要 Node.js，统计和关系检查另需当地治理配置。巡检不自动调度。
-- 副本转换包括蓝图身份、来源采用声明、来源项目名称、测试临时目录前缀、专业导航和巡检入口。项目业务、项目巡检、配置与统计数据、全景图数据和成品、发行工具与配置均不交付。
+- 副本转换包括蓝图身份、来源采用声明、来源项目名称、测试临时目录前缀、手册中的专业节点、专业导航和巡检入口。项目业务、项目巡检、配置与统计数据、全景图数据和成品、发行工具与配置均不交付。
 - 仅授权交付所选资料。目标项目核对正式入口、已有决定与覆盖范围后再接收。保留可恢复的原版，按[接收基线](ai-blueprint/project-adoption.md#62-接收基线与升级待办)记录。文件校验不能替代原版或当地验证。
 - 本批核对文件范围、声明、引用与身份。SHA-256 按原始字节计算，清单自身除外。source 为转换前来源摘要，生成文件没有来源摘要。snapshot 标识本批内容，包含当时工作区实际修改。
 

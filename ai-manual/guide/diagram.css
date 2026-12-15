@@ -1,0 +1,257 @@
+/* 目录、流程导航和位置标记共用同一个离线入口。 */
+.connections {
+  margin: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.connections h3,
+.inspector h3 {
+  font-size: 14px;
+  margin: 16px 0 6px;
+}
+.connections a,
+.inspector > a:not(.primary) {
+  display: block;
+  color: var(--teal);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 0;
+}
+.connections a:hover,
+.inspector > a:not(.primary):hover {
+  text-decoration: underline;
+}
+.connections a:after {
+  content: ' →';
+}
+.flow-top {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.atlas {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr) minmax(250px, 23%);
+  align-items: stretch;
+}
+.topics {
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  padding: 17px 12px;
+}
+.topics h3 {
+  font-size: 12px;
+  color: var(--mut);
+  margin: 16px 10px 5px;
+}
+.topics h3:first-child {
+  margin-top: 0;
+}
+.topics a {
+  font-size: 14px;
+  display: block;
+  padding: 7px 10px;
+  border-radius: 7px;
+  margin: 2px 0;
+}
+.topics .chosen,
+.topics a:hover {
+  background: var(--wash);
+  color: var(--teal);
+}
+.topics .chosen {
+  font-weight: bold;
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sheet-head {
+  padding: 20px 24px 12px;
+}
+.sheet-head h2 {
+  font-size: 21px;
+}
+.sheet-head p {
+  font-size: 14px;
+  color: var(--mut);
+  margin-top: 4px;
+}
+.key {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 12px 4px 16px;
+  font-size: 12px;
+  color: var(--mut);
+}
+.key span:before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 23px;
+  margin-right: 8px;
+  border-top: 2px solid var(--wire);
+}
+.key span + span:before {
+  border-top-style: dashed;
+}
+.inspector {
+  padding: 24px 20px;
+  min-width: 0;
+}
+.inspector p {
+  margin: 12px 0 20px;
+}
+.inspector h3 {
+  color: var(--mut);
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.inspector .primary {
+  margin-bottom: 10px;
+}
+.inspector code {
+  color: var(--mut);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.mark-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--teal);
+  margin-bottom: 15px;
+}
+.mark-head a:hover {
+  text-decoration: underline;
+}
+.drawing {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 18px 12px;
+  background: radial-gradient(var(--grid) 0.9px, transparent 1px) center/16px 16px;
+}
+.drawing.with-return {
+  padding-inline: 66px;
+}
+.band {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+.band:not(:last-of-type) {
+  padding-bottom: 33px;
+}
+.band.labelled {
+  padding-bottom: 54px;
+}
+.slot {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  flex: 1;
+}
+.diagram-node {
+  width: min(94%, 222px);
+  min-height: 48px;
+  padding: 8px 5px;
+  gap: 2px;
+  background: var(--paper);
+}
+.band[data-count='1'] .diagram-node {
+  width: clamp(190px, 47%, 292px);
+  max-width: 100%;
+}
+.diagram-node b {
+  font-size: 14px;
+}
+.diagram-node code {
+  font-size: 12px;
+}
+.diagram-node:hover {
+  background: var(--wash);
+}
+.diagram-node.marked {
+  background: var(--wash);
+  color: var(--teal);
+  border-color: var(--teal);
+  box-shadow:
+    0 0 0 2px var(--teal),
+    0 0 0 5px var(--wash);
+}
+.diagram-node.marked code {
+  color: var(--teal);
+}
+.wires {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.wires .optional,
+.wires .both {
+  stroke-dasharray: 5 5;
+}
+.wires .back {
+  stroke: var(--teal);
+}
+.wire-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 1px 5px;
+  background: var(--paper);
+  font-size: 12px;
+  color: var(--mut);
+  border-radius: 6px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.return-label {
+  color: var(--teal);
+}
+.figure .drawing {
+  padding: 20px 22px;
+}
+.figure .diagram-node {
+  min-height: 76px;
+}
+.figure .diagram-node b {
+  font-size: 16px;
+}
+.figure .diagram-node code {
+  font-size: 14px;
+}
+.figure .hub {
+  width: 56% !important;
+  min-height: 82px;
+}
+.figure .band.labelled {
+  padding-bottom: 70px;
+}
+@media print {
+  .topics {
+    display: none;
+  }
+  .atlas {
+    grid-template-columns: 1fr;
+  }
+  .drawing {
+    break-inside: avoid;
+  }
+}
