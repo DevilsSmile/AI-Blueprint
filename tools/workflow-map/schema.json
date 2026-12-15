@@ -1,0 +1,348 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "工作流全景图数据",
+  "type": "object",
+  "required": [
+    "project",
+    "version",
+    "scope",
+    "sections",
+    "sources",
+    "nodes",
+    "edges"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "project": {
+      "$ref": "#/definitions/text"
+    },
+    "version": {
+      "$ref": "#/definitions/text"
+    },
+    "scope": {
+      "$ref": "#/definitions/text"
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/definitions/id"
+          },
+          {
+            "type": "object",
+            "required": [
+              "name",
+              "items"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "$ref": "#/definitions/text"
+              },
+              "items": {
+                "$ref": "#/definitions/ids"
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/definitions/id"
+      },
+      "additionalProperties": {
+        "$ref": "#/definitions/source"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/node"
+      },
+      "minItems": 1
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/edge"
+      },
+      "minItems": 0
+    }
+  },
+  "definitions": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "ids": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/definitions/id"
+          },
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/id"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        ]
+      },
+      "minItems": 2,
+      "maxItems": 7
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "where"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "where": {
+          "$ref": "#/definitions/text"
+        },
+        "heading": {
+          "$ref": "#/definitions/text"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "short",
+        "what",
+        "example",
+        "refs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "name": {
+          "$ref": "#/definitions/text"
+        },
+        "short": {
+          "$ref": "#/definitions/text"
+        },
+        "compact": {
+          "$ref": "#/definitions/text"
+        },
+        "what": {
+          "$ref": "#/definitions/text"
+        },
+        "example": {
+          "$ref": "#/definitions/text"
+        },
+        "note": {
+          "$ref": "#/definitions/text"
+        },
+        "refs": {
+          "$ref": "#/definitions/ids"
+        },
+        "related": {
+          "$ref": "#/definitions/ids"
+        },
+        "links": {
+          "$ref": "#/definitions/ids"
+        },
+        "topic": {
+          "enum": [
+            "file",
+            "cmd",
+            "human",
+            "levels",
+            "cases",
+            "sessions",
+            "git",
+            "review",
+            "refactor",
+            "night",
+            "design",
+            "development",
+            "testing",
+            "fixes",
+            "clock",
+            "branch",
+            "list",
+            "flag",
+            "info",
+            "pin"
+          ]
+        },
+        "columns": {
+          "$ref": "#/definitions/columns"
+        },
+        "overview": {
+          "$ref": "#/definitions/columns"
+        },
+        "items": {
+          "$ref": "#/definitions/ids"
+        },
+        "sectionName": {
+          "$ref": "#/definitions/text"
+        },
+        "tag": {
+          "$ref": "#/definitions/text"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "edge",
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "edge": {
+                "$ref": "#/definitions/id"
+              },
+              "name": {
+                "$ref": "#/definitions/text"
+              }
+            }
+          },
+          "minItems": 1,
+          "maxItems": 3
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              null,
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "proof": {
+          "$ref": "#/definitions/text"
+        },
+        "proofRefs": {
+          "$ref": "#/definitions/ids"
+        }
+      },
+      "dependencies": {
+        "levels": [
+          "proof"
+        ],
+        "proofRefs": [
+          "proof"
+        ],
+        "overview": [
+          "columns"
+        ]
+      }
+    },
+    "edge": {
+      "type": "object",
+      "required": [
+        "id",
+        "from",
+        "to",
+        "kind",
+        "short",
+        "ask",
+        "when",
+        "give",
+        "next",
+        "back",
+        "refs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "from": {
+          "$ref": "#/definitions/id"
+        },
+        "to": {
+          "$ref": "#/definitions/id"
+        },
+        "kind": {
+          "enum": [
+            "normal",
+            "if",
+            "back",
+            "jump"
+          ]
+        },
+        "short": {
+          "$ref": "#/definitions/text"
+        },
+        "ask": {
+          "$ref": "#/definitions/text"
+        },
+        "when": {
+          "$ref": "#/definitions/text"
+        },
+        "give": {
+          "$ref": "#/definitions/text"
+        },
+        "next": {
+          "$ref": "#/definitions/text"
+        },
+        "back": {
+          "$ref": "#/definitions/text"
+        },
+        "refs": {
+          "$ref": "#/definitions/ids"
+        },
+        "stage": {
+          "enum": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        "proof": {
+          "$ref": "#/definitions/text"
+        },
+        "diagramOnly": {
+          "type": "boolean"
+        }
+      },
+      "dependencies": {
+        "stage": [
+          "proof"
+        ]
+      }
+    }
+  }
+}

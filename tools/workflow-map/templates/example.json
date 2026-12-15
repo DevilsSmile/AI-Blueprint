@@ -1,0 +1,310 @@
+{
+  "project": "示例周刊",
+  "version": "虚构样本 A",
+  "scope": "从交稿到交样及后台排版。不含发行，未运行真实任务。",
+  "sections": [
+    "edit",
+    "typeset",
+    {
+      "name": "随时可用的资料",
+      "items": [
+        "lexicon",
+        "contacts"
+      ]
+    }
+  ],
+  "sources": {
+    "guide": {
+      "where": "虚构《编校说明》§2",
+      "text": "编辑收齐正文和图片后送审。通过的稿件交排版，校对发现错误就退回原稿重排。"
+    },
+    "job": {
+      "where": "虚构《排版任务说明》§1",
+      "text": "送排时只登记任务编号。后台按选定用途生成纸样或网页样稿，也可以两种都选。只有选中的版本全部生成成功，才通知校对。"
+    },
+    "help": {
+      "where": "虚构《查询手册》",
+      "text": "编辑可以随时翻阅词表或联系作者。"
+    }
+  },
+  "nodes": [
+    {
+      "id": "edit",
+      "name": "编校主线",
+      "short": "从收稿到交样",
+      "what": "按一篇稿件的编号核对送审、排版和校对过程。",
+      "example": "插图有误时退回排版，保留原稿号。",
+      "refs": [
+        "guide"
+      ],
+      "tag": "按稿件跟进",
+      "columns": [
+        "collect",
+        "approve",
+        "typeset",
+        "check"
+      ]
+    },
+    {
+      "id": "collect",
+      "name": "收稿",
+      "short": "核对正文和图件",
+      "what": "编辑确认稿件和附件齐全，给稿件分配编号。",
+      "example": "收到了正文却没有插图，就先请作者补交。",
+      "refs": [
+        "guide"
+      ],
+      "levels": [
+        1,
+        2,
+        null
+      ],
+      "proof": "示例手册写明收稿要求，实际使用待核实。"
+    },
+    {
+      "id": "approve",
+      "name": "审稿",
+      "short": "判断能否送排",
+      "what": "编辑核对内容和图注，决定能否交给排版人员。",
+      "example": "图注写错人名时，先退给作者更正。",
+      "refs": [
+        "guide"
+      ]
+    },
+    {
+      "id": "typeset",
+      "name": "后台排版",
+      "short": "按用途生成样稿",
+      "what": "系统接到送排请求后先登记任务，再按勾选的用途生成文件。",
+      "example": "只勾纸样时不用等网页。两种都选时要等两份都成功。",
+      "refs": [
+        "job"
+      ],
+      "columns": [
+        "register",
+        [
+          "print",
+          "web"
+        ],
+        "ready"
+      ],
+      "tag": "可同时选两种",
+      "note": "收到任务编号只能说明已经受理。"
+    },
+    {
+      "id": "check",
+      "name": "校对",
+      "short": "逐页检查成品",
+      "what": "校对人员对照原稿检查样稿，发现排版问题就退回。",
+      "example": "第三页插图被裁掉时，附上页码和截图退回。",
+      "refs": [
+        "guide"
+      ]
+    },
+    {
+      "id": "register",
+      "name": "登记任务",
+      "short": "记录稿号和用途",
+      "what": "把本次选定的输出格式和原稿版本一起保存。",
+      "example": "同一稿件重新送排时要能分清新旧任务。",
+      "refs": [
+        "job"
+      ]
+    },
+    {
+      "id": "print",
+      "name": "生成纸样",
+      "short": "输出打印文件",
+      "what": "按选定纸张尺寸生成用于校对的文件。",
+      "example": "双栏版式要检查图注是否跟在图片下面。",
+      "refs": [
+        "job"
+      ]
+    },
+    {
+      "id": "web",
+      "name": "生成网页",
+      "short": "输出网页预览",
+      "what": "把同一版本的内容排成网页。",
+      "example": "小屏幕上长标题可以换行。",
+      "refs": [
+        "job"
+      ]
+    },
+    {
+      "id": "ready",
+      "name": "核对文件",
+      "short": "收齐所选版本",
+      "what": "按任务号找齐需要的文件，再通知校对。",
+      "example": "选了两种格式，只收到一份时还不能交付。",
+      "refs": [
+        "job"
+      ]
+    },
+    {
+      "id": "lexicon",
+      "name": "词表",
+      "short": "核实统一写法",
+      "what": "查找约定的术语和拼写。",
+      "example": "核对同一个地名是否有两种写法。",
+      "refs": [
+        "help"
+      ],
+      "related": [
+        "contacts"
+      ]
+    },
+    {
+      "id": "contacts",
+      "name": "作者通讯录",
+      "short": "查找联络方式",
+      "what": "在允许范围内查找负责作者。",
+      "example": "需要更正图注时先找对应作者。",
+      "refs": [
+        "help"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "received",
+      "from": "collect",
+      "to": "approve",
+      "kind": "normal",
+      "short": "资料齐全",
+      "ask": "交给编辑的资料齐了吗？",
+      "when": "正文和图片已收齐。",
+      "give": "稿号、正文和图件。",
+      "next": "按稿号核对图注。",
+      "back": "缺图时请作者补交。",
+      "refs": [
+        "guide",
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "accepted",
+      "from": "approve",
+      "to": "typeset",
+      "kind": "normal",
+      "short": "允许送排",
+      "ask": "什么时候可以排版？",
+      "when": "编辑批准了当前稿件。",
+      "give": "确认过的版本和所需输出格式。",
+      "next": "按稿号登记任务。",
+      "back": "稿件有变化时重新核对版本。",
+      "refs": [
+        "guide",
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "handover",
+      "from": "typeset",
+      "to": "check",
+      "kind": "normal",
+      "short": "样稿齐全",
+      "ask": "能通知校对了吗？",
+      "when": "已选的样稿全部生成完毕。",
+      "give": "稿号、原稿版本和样稿位置。",
+      "next": "对照原稿检查样稿。",
+      "back": "有缺页时退回排版。",
+      "refs": [
+        "guide",
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "redo",
+      "from": "check",
+      "to": "typeset",
+      "kind": "back",
+      "short": "重新排版",
+      "ask": "哪些问题需要重排？",
+      "when": "校对发现排版错误。",
+      "give": "页码、截图和应有的效果。",
+      "next": "改正排版后重新交样。",
+      "back": "原文有误交编辑复核。",
+      "refs": [
+        "guide",
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "paper",
+      "from": "register",
+      "to": "print",
+      "kind": "if",
+      "short": "选了纸样",
+      "ask": "需要生成纸样吗？",
+      "when": "勾选了纸样。",
+      "give": "稿号、原稿和尺寸。",
+      "next": "生成可打印文件。",
+      "back": "尺寸缺失时等编辑补齐。",
+      "refs": [
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "online",
+      "from": "register",
+      "to": "web",
+      "kind": "if",
+      "short": "选了网页",
+      "ask": "需要网页样稿吗？",
+      "when": "勾选了网页。",
+      "give": "稿号和原稿。",
+      "next": "生成网页预览。",
+      "back": "模板加载失败时标记失败。",
+      "refs": [
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "paper-ok",
+      "from": "print",
+      "to": "ready",
+      "kind": "normal",
+      "short": "纸样就绪",
+      "ask": "纸样能交付吗？",
+      "when": "纸样生成成功。",
+      "give": "文件位置和任务号。",
+      "next": "按任务号核对版本。",
+      "back": "文件打不开就退回重排。",
+      "refs": [
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    },
+    {
+      "id": "web-ok",
+      "from": "web",
+      "to": "ready",
+      "kind": "normal",
+      "short": "网页就绪",
+      "ask": "网页能交付吗？",
+      "when": "网页生成成功。",
+      "give": "预览位置和任务号。",
+      "next": "检查所选版本是否已经齐全。",
+      "back": "缺少内容时先查失败记录。",
+      "refs": [
+        "job"
+      ],
+      "stage": 1,
+      "proof": "虚构示例仅展示已写明的规则。"
+    }
+  ]
+}
