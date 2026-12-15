@@ -30,6 +30,8 @@
 
 维护手册时先按[产品手册 HTML 输出规范](manual-spec.md)区分内容扩展和改版。规范与浏览器测试只留在发行端。
 
+预览和构建时，[手册工具](manual.mjs)压缩交付副本中的 `manual.css` 和 `diagram.css`。直接维护源样式，无需手动压缩。
+
 - [离线手册](../../ai-manual/index.html)的使用指南和常见问题由 Markdown 生成。修改正文后运行 `node tools/blueprint-package/manual.mjs` 更新 `guide/pages.js`，一起提交。支持二级章节、三级问题、单行段落、列表、引用、表格和手册内部链接。预览会比对源文和离线内容，遇到差异时不写入。
 - [公共示例](../../ai-manual/guide/examples/general.js)随包提供。专业示例用 `guide/examples/<id>.js`，在领域配置的 `include` 和 `required` 登记，并在手册入口的公共示例之后、`library.js` 之前加载。数据为 JSON 数组，`id` 跨组唯一，`path` 指向目录节点，`command` 仅填正式指令。未选领域的脚本和加载引用一起排除。
 

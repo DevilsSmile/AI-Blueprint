@@ -15,12 +15,29 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build, plan, verify } from './package.mjs';
+import { compactManualCss } from './manual.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const software = 'software-engineering';
 const blueprint = 'ai-blueprint/README.md';
 const index = 'ai-governance/tasks/README.md';
 const guideCatalog = 'ai-manual/guide/catalog.js';
+
+test('手册样式压缩保留后代选择器、计算式、引号内容和行内注释', () => {
+  const css = [
+    '/* 独立注释 */',
+    '.card :hover, .card a {',
+    '  width: calc(100% - 2px);',
+    '  content: "  a, b: /* 保留 */  ";',
+    "  font-family: 'A  B', sans-serif;",
+    '  margin: 0/**/ 1px;',
+    '}',
+  ].join('\n');
+  assert.equal(
+    compactManualCss(css),
+    '.card :hover, .card a{width:calc(100% - 2px);content:"  a, b: /* 保留 */  ";font-family:\'A  B\', sans-serif;margin:0/**/ 1px;}\n',
+  );
+});
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'blueprint-export-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));

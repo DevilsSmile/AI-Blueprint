@@ -3,7 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileS
 import { basename, dirname, join, parse, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { declaration, references, headingIds } from '../../ai-governance/src/markdown.mjs';
-import { pagesFile, renderPages } from './manual.mjs';
+import { compactManualCss, pagesFile, renderPages } from './manual.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const config = fileURLToPath(new URL('./config/', import.meta.url));
@@ -123,6 +123,9 @@ function parseCatalog(text) {
 
 function convert(file, source, selected) {
   let s = source;
+  if (file === 'ai-manual/guide/manual.css' || file === 'ai-manual/guide/diagram.css') {
+    return compactManualCss(source);
+  }
   if (file === manual) {
     return s.replace(/^ *<script defer src="guide\/examples\/([a-z0-9-]+)\.js"><\/script>\n/gm, (line, id) =>
       id === 'general' || selected.some((d) => d.id === id) ? line : '',

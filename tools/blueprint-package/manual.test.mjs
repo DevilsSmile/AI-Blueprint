@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -34,7 +34,31 @@ function prepare(dir, domains) {
     }
   }
   assert.equal(files.has('ai-manual/guide/examples/software-engineering.js'), domains.length > 0);
-  return { url: pathToFileURL(join(target, 'ai-manual/index.html')).href, graphs, prompts };
+  const styles = ['manual.css', 'diagram.css'].map((name) => {
+    const path = 'ai-manual/guide/' + name;
+    const source = readFileSync(new URL('../../' + path, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
+    const packed = readFileSync(join(target, path), 'utf8');
+    assert.ok(Buffer.byteLength(packed) < Buffer.byteLength(source), name + ' 未压缩');
+    return { name, source, packed };
+  });
+  return { url: pathToFileURL(join(target, 'ai-manual/index.html')).href, graphs, prompts, styles };
+}
+
+// 使用相同的浏览器解析器比较实际交付的规则，包括伪元素、主题和打印样式。
+async function checkStyles(page, styles) {
+  for (const { name, source, packed } of styles) {
+    const [original, delivered] = await page.evaluate(
+      (texts) =>
+        texts.map((css) => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(css);
+          return Array.from(sheet.cssRules, (rule) => rule.cssText);
+        }),
+      [source, packed],
+    );
+    assert.ok(original.length, name);
+    assert.deepEqual(delivered, original, name + ' 压缩后样式规则发生变化');
+  }
 }
 
 async function checkLayout(page) {
@@ -174,6 +198,7 @@ async function exercise(page, pkg) {
     }),
   );
   await page.goto(pkg.url);
+  if (page.viewportSize().width === viewports[0][0]) await checkStyles(page, pkg.styles);
   assert.deepEqual(errors, []);
   assert.deepEqual(await page.locator('nav a').allTextContents(), tabs);
   assert.equal(await page.locator('html.dark nav .selected').innerText(), tabs[0]);
