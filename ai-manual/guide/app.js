@@ -80,13 +80,13 @@ function read(path) {
         <p>${focused ? item.what : '点选目录中的条目查看用途，或选择下方的流程图了解这个目录怎样参与工作。'}</p>
         <div class="ask"><b>${question ? '试着这样问 AI' : '举个例子'}</b><p>${item.example}</p></div>
         ${connections(path)}
-        <div class="related">${relation(path)}${direct ? `<a class="secondary" href="../${path}">查看 Markdown 原文</a>` : ''}</div>
+        <div class="related">${readingLinks(path)}${relation(path)}${direct ? `<a class="secondary" href="../${path}">查看 Markdown 原文</a>` : ''}</div>
       </aside>
     </section>`;
 }
 
 // 相同资料可以出现在多张图中。纯参考资料只定位到最近的上级，并明确提示。
-function connections(path) {
+function connections(path, from = path) {
   let owner = path;
   while (owner && !places(owner).length) owner = parent(owner);
   if (!owner) return '';
@@ -94,7 +94,7 @@ function connections(path) {
   const links = places(owner)
     .map(
       ({ id, graph, node }) =>
-        `<a href="${diagramUrl(id, node)}?from=${encodeURIComponent(path)}">${graph.title}</a>`,
+        `<a href="${diagramUrl(id, node)}?from=${encodeURIComponent(from)}">${graph.title}</a>`,
     )
     .join('');
   return `<div class="connections"><h3>${label}</h3>${links}</div>`;
@@ -108,7 +108,8 @@ function flow(route) {
   const graph = diagrams[id];
   const node = legacy?.node || diagramNodes(graph).find((n) => n.id === selected);
   const from = new URLSearchParams(query).get('from');
-  const origin = Object.hasOwn(catalog, from) ? from : '';
+  const back = libraryOrigin(from);
+  const origin = back || Object.hasOwn(catalog, from) ? from : '';
   const groups = [...new Set(Object.values(diagrams).map((g) => g.group))];
   const list = groups
     .map((group) => {
@@ -120,7 +121,7 @@ function flow(route) {
     })
     .join('');
   const intro = origin
-    ? `<a class="return" href="#read/${origin}">返回「${catalog[origin].title}」说明</a>`
+    ? `<a class="return" href="#${back ? origin : 'read/' + origin}">返回「${back || catalog[origin].title}」${back ? '' : '说明'}</a>`
     : '';
   view.innerHTML = `
     <div class="flow-top"><h1>运作流程图</h1>${intro}</div>
@@ -154,6 +155,7 @@ function flow(route) {
     <p>${node.note || item.what}</p>
     ${node.open ? `<a class="primary" href="#flow/${node.open}">展开${diagrams[node.open].title}</a>` : ''}
     ${item ? `<a href="#read/${node.path}">查看${item.title}说明</a>` : ''}
+    ${readingLinks(node.path)}
     ${other.length ? '<h3>也出现在</h3>' : ''}
     ${other.map((p) => `<a href="${diagramUrl(p.id, p.node)}">${p.graph.title}</a>`).join('')}`;
 }
@@ -167,14 +169,15 @@ function route() {
   const valid = Object.hasOwn(catalog, path);
   const isFlow = kind === '' || kind === 'flow';
   const isDetail = kind === 'read' && valid;
-  byId('examples').hidden = isFlow || isDetail;
-  byId('flow-link').classList.toggle('selected', isFlow);
-  byId('home-link').classList.toggle('selected', !isFlow);
-  byId('flow-link').href = '#flow';
+  const tab = isFlow ? 'flow' : ['guide', 'examples', 'faq'].includes(kind) ? kind : 'home';
+  byId('examples').hidden = tab !== 'home' || isDetail;
+  document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('selected', a.hash === '#' + tab));
   if (isFlow) flow(path);
   else if (isDetail) read(path);
+  else if (tab !== 'home') library(tab, path);
   else home();
-  document.title = (isDetail ? catalog[path].title : view.querySelector('h1').textContent) + ' · 蓝图产品手册';
+  document.title =
+    (isDetail ? catalog[path].title : view.querySelector('h1').textContent) + ' · 蓝图产品手册';
   window.scrollTo(window.scrollX, 0);
   if (isFlow) {
     const target = view.querySelector('.diagram-node.marked');

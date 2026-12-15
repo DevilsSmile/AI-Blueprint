@@ -6,7 +6,7 @@ diagrams.initialization = {
     [
       {
         "id": "package",
-        "path": "ai-blueprint/initialization.md",
+        "path": "ai-blueprint/package-reception.md",
         "title": "读取与核验迁移包"
       }
     ],
@@ -20,7 +20,7 @@ diagrams.initialization = {
     [
       {
         "id": "guide",
-        "path": "ai-blueprint/user-guidance.md",
+        "path": "ai-blueprint/initialization.md",
         "title": "补齐必要问答"
       }
     ],

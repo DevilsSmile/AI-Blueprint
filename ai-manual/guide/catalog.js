@@ -66,8 +66,20 @@ const catalog = {
     "section": "设计与建设"
   },
   "ai-blueprint/project-adoption.md": {
-    "title": "建设与升级",
-    "what": "把通用方法落到项目里，安排分批建设、接收、版本比较和临时包清理。",
+    "title": "项目建设",
+    "what": "从手头的工作选择建设范围，分批交付并保留下一次接手需要的依据。",
+    "example": "先用一讲跑通引用核对，下次直接从已确认的标准继续。",
+    "section": "设计与建设"
+  },
+  "ai-blueprint/package-reception.md": {
+    "title": "迁移包接收",
+    "what": "核对交付内容和正式去向，确认项目能独立工作后按授权清理临时包。",
+    "example": "接收中途换了一个新包，先核实上次已完成的部分，避免两批文件混在一起。",
+    "section": "设计与建设"
+  },
+  "ai-blueprint/project-upgrade.md": {
+    "title": "版本比较与升级",
+    "what": "保存可取回的原版，核对版本差异，保护项目已有调整并接续未完事项。",
     "example": "升级前对照上次原版、本次新包和当地改动，先解决会影响现有工作的冲突。",
     "section": "设计与建设"
   },
@@ -148,10 +160,10 @@ const catalog = {
     "what": "按你手里的任务找到合适的示例。已经接入的项目可以再查自己的使用手册。",
     "example": "想改工作顺序时，先看“定制工作方式”。"
   },
-  "ai-manual/architecture.html": {
-    "title": "架构导览",
-    "what": "通过目录逐层认识资料，再从完整运作流程中找到它在工作中的位置。",
-    "example": "点进通用蓝图，选择“工作流设计”，再到完整流程查看它前后接着什么。"
+  "ai-manual/index.html": {
+    "title": "离线产品手册",
+    "what": "沿流程和目录了解蓝图，按任务阅读指南、复制示例或查找常见问题。",
+    "example": "在使用示例中找到巡检管理，复制适合自己的说法。"
   },
   "ai-manual/daily-use.md": {
     "title": "日常使用",
@@ -173,7 +185,7 @@ const catalog = {
     "title": "升级蓝图",
     "what": "说明如何放置新包、保护当地做法、确认升级影响和继续未完成的事项。",
     "example": "“升级后，再确认引用检查还能正常找到原来的标准。”",
-    "related": "ai-blueprint/project-adoption.md"
+    "related": "ai-blueprint/project-upgrade.md"
   },
   "ai-manual/faq.md": {
     "title": "常见问题",

@@ -24,7 +24,7 @@ diagrams.upgrade = {
     [
       {
         "id": "diff",
-        "path": "ai-blueprint/project-adoption.md",
+        "path": "ai-blueprint/project-upgrade.md",
         "title": "三方比对",
         "note": "分别比较来源变化和当地变化。本批没有携带的领域，不能据此认定应删除。"
       }
@@ -60,7 +60,7 @@ diagrams.upgrade = {
     [
       {
         "id": "ready",
-        "path": "ai-blueprint/onboarding-and-evolution.md",
+        "path": "ai-blueprint/package-reception.md",
         "title": "独立接手与清理",
         "note": "确认不再依赖临时目录，核对包外原版与待办后，按授权删除本次临时包。"
       }
