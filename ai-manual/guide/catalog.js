@@ -85,6 +85,13 @@ const catalog = {
     "related": "ai-governance/tasks/",
     "section": "日常使用"
   },
+  "ai-blueprint/skill-adaptation.md": {
+    "title": "Skill 适配",
+    "what": "项目变化让原有 Skill 失效时，只检查指定对象，先说明影响，确认后再修复。",
+    "example": "“Skill 适配，帮我修正刚才找不到的讲义路径，保留原来的复核顺序。”",
+    "related": "ai-manual/advanced-usage.md",
+    "section": "日常使用"
+  },
   "ai-blueprint/session-management.md": {
     "title": "会话管理",
     "what": "约定怎样向另一会话交代目标、进度、资料位置和允许的动作。",

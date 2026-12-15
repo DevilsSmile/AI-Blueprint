@@ -46,6 +46,7 @@ test('公共预览只读，副本切换身份并保持来源版本，排除当�
   assert.deepEqual(record.domains, []);
   for (const file of [
     'ai-blueprint/git-management.md',
+    'ai-blueprint/skill-adaptation.md',
     'ai-manual/README.md',
     'ai-manual/architecture.html',
     'ai-manual/guide/manual.css',
@@ -69,6 +70,18 @@ test('公共预览只读，副本切换身份并保持来源版本，排除当�
       /^(?:ai-docs\/|AGENTS\.md|tools\/blueprint-package\/|ai-cookbook\/software-engineering\/|ai-governance\/(?:project\/|tasks\/(?:professional-|project\/))|tools\/workflow-map\/(?:data\.json|index\.html))/,
     );
     assert.doesNotMatch(bytes.toString(), /SourceProject|tools\/blueprint-package\//, file);
+  }
+});
+
+test('公共包和专业包都能从建设指南找到 Skill 适配提示，不携带来源项目的 Skill', (t) => {
+  for (const ids of [[], [software]]) {
+    const { files } = plan(ids, fixture(t));
+    const guide = files.get('ai-blueprint/project-adoption.md').toString();
+    assert.match(guide, /\(skill-adaptation\.md#3-调用异常与提示\)/);
+    assert.match(files.get('ai-blueprint/skill-adaptation.md').toString(), /💡 蓝图提示/);
+    assert.match(files.get(guideCatalog).toString(), /ai-blueprint\/skill-adaptation\.md/);
+    assert.match(files.get('ai-manual/advanced-usage.md').toString(), /Skill 适配/);
+    for (const file of files.keys()) assert.doesNotMatch(file, /(^|\/)SKILL\.md$/i);
   }
 });
 

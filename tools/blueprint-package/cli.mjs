@@ -1,10 +1,8 @@
-import { domains, plan, build, verify } from './package.mjs';
+import { commonCapabilities, domains, plan, build, verify } from './package.mjs';
 
 function main([command, ...args]) {
   if (command === 'list' && !args.length) {
-    console.log(
-      '默认携带蓝图构建与升级、协作与会话、Git 管理、决策与文档治理、项目管家、通用巡检、全景图和产品手册。可只选公共包，或附加下列专业领域。',
-    );
+    console.log(`默认携带${commonCapabilities}。可只选公共包，或附加下列专业领域。`);
     for (const d of domains()) console.log(d.id + ' · ' + d.name + ' — ' + d.description);
     return;
   }

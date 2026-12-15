@@ -18,6 +18,8 @@ const ensure = (condition, message) => {
 const utf8 = (bytes) => new TextDecoder('utf-8', { fatal: true }).decode(bytes);
 const readJson = (p) => JSON.parse(utf8(readFileSync(p)));
 const common = readJson(join(config, 'common.json'));
+export const commonCapabilities =
+  '蓝图构建与升级、协作与会话、Git 管理、决策与文档治理、项目管家、Skill 适配、通用巡检、全景图和产品手册';
 const idPattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const mapFiles = [
   'README.md',
@@ -315,7 +317,7 @@ function manifest(record) {
 
 - 来源为原始蓝图工作区快照，蓝图版本 ${record.version}，交付身份为迁移蓝图。
 - 批次 \`${record.batch}\`，专业领域为${record.domains.map((d) => d.name).join('、') || '无（仅公共包）'}。
-- 公共能力包含蓝图构建与升级、协作与会话、Git 管理、决策与文档治理、项目管家、通用巡检、全景图和产品手册。各领域共用公共文件。具体成员及交付位置见下方 \`files\`，按领域标识归属。
+- 公共能力包含${commonCapabilities}。各领域共用公共文件。具体成员及交付位置见下方 \`files\`，按领域标识归属。
 - 纯文档阅读无须安装。Git、会话和专业工作按当地环境启用。全景图和治理脚本需要 Node.js，统计和关系检查另需当地治理配置。巡检不自动调度。
 - 副本转换包括蓝图身份、来源采用声明、来源项目名称、测试临时目录前缀、手册中的专业节点、专业导航和巡检入口。项目业务、项目巡检、配置与统计数据、全景图数据和成品、发行工具与配置均不交付。
 - 仅授权交付所选资料。目标项目核对正式入口、已有决定与覆盖范围后再接收。保留可恢复的原版，按[接收基线](ai-blueprint/project-adoption.md#62-接收基线与升级待办)记录。文件校验不能替代原版或当地验证。
