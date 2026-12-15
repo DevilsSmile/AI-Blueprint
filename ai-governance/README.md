@@ -29,13 +29,13 @@
 | 检查当前文档结构 | [操作说明](docs/operations.md#只读统计与覆盖) | graph／inspect检查声明、引用、锚点和关系，不证明内容已审 |
 | 接入工具 | [配置与接入](docs/operations.md#配置与接入) | 按目标项目事实准备正式配置，再用status校验；工具不创建配置 |
 
-现行工具统一通过 `node ai-governance/cli.mjs` 进入，详细命令及限制见[操作说明](docs/operations.md)。SourceProject使用[正式配置](project/config.json)绑定文档范围、项目身份和读取限额；统计数据的位置及保护规则见[使用统计协议](docs/document-usage.md#1-范围与数据口径)。
+现行工具统一通过 `node ai-governance/cli.mjs` 进入，详细命令及限制见[操作说明](docs/operations.md)。项目使用本地 `ai-governance/project/config.json`绑定文档范围、项目身份和读取限额；统计数据的位置及保护规则见[使用统计协议](docs/document-usage.md#1-范围与数据口径)。
 
 ## 独立使用与移植
 
-仅迁移通用巡检时，交付 `tasks/general/` 和 `docs/` 的方法与配套协议，按实际成员生成 `tasks/README.md`。去除来源项目的采用声明和本地绑定，目标接收时从当地入口核对。专业任务按选组另带。只读基础调查可直接使用原文，无须 CLI、Node、Git 或源项目配置。需要脚本时才按下列协议接入。
+通用包默认提供治理工具、`tasks/general/` 和 `docs/` 的方法与配套协议，按实际成员生成 `tasks/README.md`。去除来源项目的采用声明和本地绑定，目标接收时从当地入口核对。按[巡检目录与命名](docs/inspection.md#71-巡检目录与命名)附带所选领域的专业方法，排除 `tasks/project/`。只读基础调查可直接使用原文，无须 CLI、Node、Git 或源项目配置。需要脚本时才按下列协议接入。
 
-工具只依赖Node内置模块。src与CLI维护实现，docs维护协议，tasks维护巡检配置，project保存正式配置，runtime保存使用统计及短期锁。复制本文件、cli.mjs、src/、docs/、所需tasks/与tests/；不要复制来源项目project/和runtime/。交付副本中将指向来源正式配置的链接改为目标待配置路径说明，按实际携带的任务更新导航，解除来源采用声明及当地绑定，核对剩余引用。仅接收蓝图并由AI生成项目正文时，不要求复制工具实现；选择接入使用统计或轻量检查脚本时，按[配置协议](docs/operations.md#配置与接入)在授权范围准备正式配置，再运行status校验。默认不将ai-governance作为被审对象，明确自治理授权也不自动扩大配置范围。
+工具只依赖Node内置模块。src与CLI维护实现，docs维护协议，tasks维护巡检配置，project保存正式配置，runtime保存使用统计及短期锁。复制本文件、cli.mjs、src/、docs/、所需tasks/与tests/；排除来源的 `project/`、`runtime/` 和 `tasks/project/`。交付副本中将指向来源正式配置的链接改为目标待配置路径说明，按实际携带的任务更新导航，解除来源采用声明及当地绑定，核对剩余引用。工具随包提供，接收后按需启用。选择接入使用统计或轻量检查脚本时，按[配置协议](docs/operations.md#配置与接入)在授权范围准备正式配置，再运行status校验。默认不将ai-governance作为被审对象，明确自治理授权也不自动扩大配置范围。
 
 [规则](docs/rules.md)、[巡检方法](docs/inspection.md)和[操作说明](docs/operations.md)分别承担唯一正文。
 

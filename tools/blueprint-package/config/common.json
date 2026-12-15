@@ -1,0 +1,30 @@
+{
+  "name": "公共能力",
+  "include": [
+    "ai-blueprint/",
+    "ai-manual/",
+    "ai-cookbook/README.md",
+    "ai-governance/.gitignore",
+    "ai-governance/README.md",
+    "ai-governance/cli.mjs",
+    "ai-governance/src/",
+    "ai-governance/docs/",
+    "ai-governance/tests/",
+    "ai-governance/tasks/general/",
+    "tools/workflow-map/README.md",
+    "tools/workflow-map/generate.mjs",
+    "tools/workflow-map/schema.json",
+    "tools/workflow-map/templates/panorama.html",
+    "tools/workflow-map/templates/example.json"
+  ],
+  "required": [
+    "ai-blueprint/README.md",
+    "ai-blueprint/initialization.md",
+    "ai-blueprint/project-adoption.md",
+    "ai-blueprint/git-management.md",
+    "ai-manual/README.md",
+    "ai-governance/docs/inspection.md",
+    "ai-governance/docs/rules.md",
+    "ai-governance/tasks/general/directory-structure.md"
+  ]
+}

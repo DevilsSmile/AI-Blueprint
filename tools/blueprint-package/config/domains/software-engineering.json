@@ -1,0 +1,13 @@
+{
+  "id": "software-engineering",
+  "name": "软件工程",
+  "description": "需求、设计、开发、测试、代码审查与问题修复。按目标项目的技术栈、规范和验证环境接入。",
+  "include": [
+    "ai-cookbook/software-engineering/",
+    "ai-governance/tasks/professional-software-engineering/"
+  ],
+  "required": [
+    "ai-cookbook/software-engineering/README.md",
+    "ai-cookbook/software-engineering/decisions.md"
+  ]
+}
