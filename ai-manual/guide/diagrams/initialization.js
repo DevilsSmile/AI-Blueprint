@@ -60,7 +60,7 @@ diagrams.initialization = {
         "id": "verify",
         "path": "ai-blueprint/onboarding-and-evolution.md",
         "title": "核对独立接手",
-        "note": "在正式入口验证能否恢复资料、继续一项任务，并保留包外原版和未完事项。"
+        "note": "在正式入口验证能否恢复资料、继续一项任务，并保留当前接收指纹和未完事项。"
       }
     ],
     [

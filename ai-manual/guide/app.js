@@ -63,7 +63,7 @@ function read(path) {
   const direct = path.endsWith('.md') && !path.startsWith('ai-docs/');
   const fallback =
     branch === 'ai-cookbook/' && entries.length === 1
-      ? '<p class="empty">本手册随公共包交付，本批未附专业配方。可以按通用蓝图从真实任务起步。已接入的其他领域请查项目自己的入口。</p>'
+      ? '<p class="empty">本手册随公共包交付，本批未附专业配方。可以按通用蓝图从真实任务起步。已有专业领域的项目请使用包含这些领域的完整包。</p>'
       : '';
   view.innerHTML = `${breadcrumbs(path)}
     <div class="heading"><h1>${folder.title}</h1><code>${branch}</code></div>

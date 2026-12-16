@@ -79,8 +79,8 @@ const catalog = {
   },
   "ai-blueprint/project-upgrade.md": {
     "title": "版本比较与升级",
-    "what": "保留可恢复的原版，比较版本差异，保护项目改动并接续待办。",
-    "example": "对照上次原版、新包和当地修改，先解决影响使用的冲突。",
+    "what": "对照当前指纹，比较版本差异，保护项目改动并接续待办。",
+    "example": "对照上次指纹、新包和当地修改，先解决影响使用的冲突。",
     "section": "设计与建设"
   },
   "ai-blueprint/workflow-map.md": {
@@ -341,6 +341,11 @@ const catalog = {
     "title": "文档生命周期",
     "what": "判断资料是否仍有用、关键信息是否已转入正式正文。",
     "example": "旧稿是唯一授权凭据时，先保留证据。"
+  },
+  "ai-governance/tasks/general/workflow-map-consistency.md": {
+    "title": "全景图一致性",
+    "what": "对照当前模板、图中数据和实际流程。",
+    "example": "交稿多了复核步骤，图里还缺哪些交接？"
   },
   "ai-governance/tasks/general/workflow-consistency.md": {
     "title": "工作流一致性",
