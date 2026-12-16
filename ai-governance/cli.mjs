@@ -6,6 +6,10 @@ import { withExecution, nativePaths } from './src/context.mjs';
 
 export async function main(args = process.argv.slice(2)) {
   const command = args[0];
+  if (command === 'reception') {
+    const receiver = await import('./src/reception.mjs');
+    return receiver.main(args.slice(1));
+  }
   if (command === 'usage') {
     const { main: usageMain } = await import('./src/document-usage.mjs');
     return usageMain(args.slice(1));
@@ -25,7 +29,7 @@ export async function main(args = process.argv.slice(2)) {
     return withExecution(root, () => inspectMain(passed.filter(arg => arg !== '--self-governance')), { selfGovernance });
   }
   if (command === '--help' || command === 'help') {
-    console.log('文档工具：graph [--path 路径]；inspect；status；usage read／record／report／close，参数见usage --help。支持 --root；统计结算和自治理各按明确授权。'); return 0;
+    console.log('文档工具：graph [--path 路径]；inspect；status；reception verify／compare／check／save；usage read／record／report／close，参数见usage --help。支持 --root；统计结算和自治理各按明确授权。'); return 0;
   }
   if (!['graph', 'status'].includes(command)) throw new Error('未知命令；请用 --help 查看统一入口。');
   let root = fileURLToPath(new URL('../', import.meta.url)), selfGovernance = false;
@@ -44,7 +48,7 @@ export async function main(args = process.argv.slice(2)) {
   const { config, hash } = await loadProject(root);
   if (command === 'status') {
     console.log(JSON.stringify({ frameworkVersion, projectId: config.projectId, configHash: hash,
-      available: ['graph', 'inspect', 'status', 'usage'], executionPaths: config.execution?.paths ?? nativePaths,
+      available: ['graph', 'inspect', 'status', 'usage', 'reception'], executionPaths: config.execution?.paths ?? nativePaths,
       selfGovernanceDefault: false, semanticReview: '由 AI 按任务执行，统计不替代审核' }, null, 2)); return 0;
   }
   const graph = await buildGraph(root, config, { paths, selfGovernance });

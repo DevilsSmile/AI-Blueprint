@@ -84,7 +84,7 @@ test('轻量检查CLI保留路径、候选与预算参数，状态只公开现�
   const result = await output(() => main(['inspect', '--root', f.root, '--candidate', 'docs/a.md']));
   assert.equal(result.code, 0); assert.deepEqual(JSON.parse(result.lines[0]).scope.checked, ['docs/a.md']);
   const status = JSON.parse((await output(() => main(['status', '--root', f.root]))).lines[0]);
-  assert.deepEqual(status.available, ['graph', 'inspect', 'status', 'usage']);
+  assert.deepEqual(status.available, ['graph', 'inspect', 'status', 'usage', 'reception']);
   assert.deepEqual(Object.keys(status.executionPaths), ['writeLock']);
   await assert.rejects(main(['inspect', '--root', f.root, '--path', 'docs/a.md', '--max-files', '0']), /正整数/);
   await assert.rejects(main(['inspect', '--root', f.root, '--root', f.root, '--discover']), /重复参数/);

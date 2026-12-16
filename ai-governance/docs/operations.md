@@ -39,6 +39,33 @@
 
 ## 正文
 
+### 接收命令
+
+从可信来源取得完整新包后，在目标根目录使用包内工具。示例包名为 `Delivery`，实际使用时替换为原目录名。只需 Node.js 内置模块，不依赖 Git、治理配置或来源工程。工具只写单份基线，不安装、删除文件或代替授权。指纹检查不能证明来源可信。
+
+```powershell
+node Delivery/ai-governance/cli.mjs reception verify
+node Delivery/ai-governance/cli.mjs reception compare --root .
+node Delivery/ai-governance/cli.mjs reception compare --root . --conflicts
+node Delivery/ai-governance/cli.mjs reception compare --root . --changed
+node Delivery/ai-governance/cli.mjs reception compare --root . --path ai-blueprint/README.md
+```
+
+- 默认包是运行中工具所在的交付目录，可用 `--package` 指定同协议的独立包。每条命令均核验本批文件、清单、身份及指纹，比较前无需另跑 verify。退出码 0 表示命令完成，1 表示接收或同步受阻，2 表示输入、证据或工具出错。只读比较成功不等于允许替换。
+- compare 默认仅摘要。优先查 `missingDomains`、`addedDomains`、`multipleDomains` 和待核配方。缺少已有领域须换完整包，跨领域要核实用户意图。旧项目根据当地记录用 `--existing-domain ID` 补充已收领域。确认独立自建的候选配方用 `--local-recipe 目录名` 说明，不能豁免已接收领域。这些选项可重复，后续检查沿用。
+- `--changed` 列非同一项和移动候选，`--conflicts` 仅聚焦双方变化、缺失等高优先项，`--path` 给单条 A/B/C 指纹。前次缺基线的差异属未知。只比较发行路径，范围内当地独有文件仅列名。未扫描项目其他目录，吸收到当地正文的内容按建设映射另查。指纹不同也可能只是换行差异。按[升级规则](../../ai-blueprint/project-upgrade.md)判定实际处置和影响。
+
+正式同步后，在已存在的 `ai-docs/02-project/` 核对并按授权保存。脚本没有通用文件写入功能。
+
+```powershell
+node Delivery/ai-governance/cli.mjs reception check --root .
+node Delivery/ai-governance/cli.mjs reception save --root . --expect <check返回的expect>
+```
+
+- check 只读核验正式文件，蓝图与手册不得混入旧条目。其他区域已有明确当地适配时，逐项传 `--adapted ai-governance/tasks/README.md` 等相对路径，并在 save 中沿用。仅允许存在且已核准的差异，不能跳过缺失文件。仍须核对未交付项、实际导航、用户扩展及项目能力。
+- 必要验证通过后，save 重新核对同一包、基线与现场，按检查指纹更新 `ai-docs/02-project/blueprint-baseline.json`，同内容不重写。不要并发接收。中断后重新比较；发现损坏时保留现场，查明归属后再处置。清理前重新核对交付目录，不依据历史摘要删除。
+- 缺 Node.js 时用系统已有工具核对实际字节和清单，仅保存 `{"schemaVersion":1,"version":"实际版本","domains":[],"files":{}}` 同结构的当前基线。填实领域 ID 数组及全部正式路径到 `sha256` 的映射，排除包根 README 和 manifest。缺 Git 不影响接收。仅能阅读文档时仍可继续分析和非破坏性建设，不能证明安全时暂停受影响的覆盖和清理。
+
 ### 配置与接入
 
 仅迁移蓝图正文或由AI按方法开展巡检时，不要求接入本工具。选用文档使用统计或轻量检查脚本时，在授权范围内准备目标项目的 `ai-governance/project/config.json`，再运行 `node ai-governance/cli.mjs status` 校验。CLI只读取和校验配置，不创建、修复或覆盖配置；init命令及独立初始化模板已退出。

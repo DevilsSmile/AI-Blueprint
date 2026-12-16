@@ -3,6 +3,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, writeFileS
 import { basename, dirname, join, parse, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { declaration, references, headingIds } from '../../ai-governance/src/markdown.mjs';
+import { readDelivery, snapshot } from '../../ai-governance/src/reception.mjs';
 import { compactManualCss, pagesFile, renderPages } from './manual.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -212,9 +213,11 @@ function startup(folder, version) {
 
 > 请阅读 ${folder}/README.md，开始初始化。
 
-AI 先核对同目录的[交付清单](manifest.md)、[蓝图身份](ai-blueprint/README.md#蓝图身份与修改)和目标已有记录，再按[初始化分流](ai-blueprint/initialization.md)按[接收方法](ai-blueprint/package-reception.md#3-目标项目接收与继续建设)继续“蓝图构建”。核对真实文件和清单指纹。先展示本次调整、正式去向与临时目录清理范围，按有效授权执行。不要把本页覆盖到项目 README。
+确认包来源可信后，有 Node.js 时在目标项目根目录运行 \`node ${folder}/ai-governance/cli.mjs reception compare --root .\`，先看摘要。缺少已接收领域时停止并索取完整包。无 Node.js 时按[升级方法](ai-blueprint/project-upgrade.md)核对。
 
-完成后按[退出条件](ai-blueprint/package-reception.md#4-接收完成与临时包退出)检查独立接手、包外原版和剩余差异，在授权内仅删除本批临时目录。中断、混放或发现额外修改时保留现场。使用方法见[产品手册](ai-manual/README.md)。
+AI 先核对同目录的[交付清单](manifest.md)、[蓝图身份](ai-blueprint/README.md#蓝图身份与修改)和目标已有记录，再根据[初始化分流](ai-blueprint/initialization.md)和[接收方法](ai-blueprint/package-reception.md#3-目标项目接收与继续建设)继续“蓝图构建”。核对真实文件和清单指纹。先展示本次调整、正式去向与临时目录清理范围，按有效授权执行。不要把本页覆盖到项目 README。
+
+完成后按[退出条件](ai-blueprint/package-reception.md#4-接收完成与临时包退出)检查独立接手、当前指纹基线和剩余差异，在授权内仅删除本批临时目录。中断、混放或发现额外修改时保留现场。使用方法见[产品手册](ai-manual/README.md)。
 `;
 }
 
@@ -387,18 +390,29 @@ function checkContent(files) {
 
 // 按实际交付字节计算版本快照。无需访问 .git，工作区未提交的发行文件同样纳入。
 function manifest(record) {
-  return `# 蓝图交付清单
+  const sections = [
+    ['ai-blueprint', '通用方法'], ['ai-manual', '离线手册'], ['ai-cookbook', '配方与导航'],
+    ['ai-governance', '治理工具和巡检'], ['tools/workflow-map', '全景图工具与模板'],
+  ];
+  const tree = sections.map(([path, role]) =>
+    '- `' + path + '/` ' + role + '（' + record.files.filter(f => f.path.startsWith(path + '/')).length + '）');
+  const intro = `# 蓝图交付清单
 
 - 来源为原始蓝图工作区快照，蓝图版本 ${record.version}，交付身份为迁移蓝图。
 - 批次 \`${record.batch}\`，专业领域为${record.domains.map((d) => d.name).join('、') || '无（仅公共包）'}。
 - 公共能力包含${commonCapabilities}。各领域共用公共文件。具体成员及交付位置见下方 \`files\`，按领域标识归属。
 - 纯文档阅读无须安装。Git、会话和专业工作按当地环境启用。全景图和治理脚本需要 Node.js，统计和关系检查另需当地治理配置。巡检不自动调度。
 - 副本转换包括蓝图身份、来源采用声明、来源项目名称、测试临时目录前缀、手册中的专业节点、专业导航和巡检入口。项目业务、项目巡检、配置与统计数据、全景图数据和成品、发行工具与配置均不交付。
-- 仅授权交付所选资料。目标项目核对正式入口、已有决定与覆盖范围后再接收。保留可恢复的原版，按[接收基线](ai-blueprint/project-upgrade.md#2-接收基线与升级待办)记录。文件校验不能替代原版或当地验证。
+- 仅授权交付所选资料。目标项目核对正式入口、已有决定与覆盖范围后再接收。只保留当前指纹，按[接收基线](ai-blueprint/project-upgrade.md#2-接收基线与升级待办)记录。缺少已有专业领域时停止，建议一个项目只用一个专业领域。
 - 本批核对文件范围、声明、引用与身份。SHA-256 按原始字节计算，清单自身除外。source 为转换前来源摘要，生成文件没有来源摘要。snapshot 标识本批内容，包含当时工作区实际修改。
 
-\`\`\`json
-${JSON.stringify(record, null, 2)}
+## 正式文件分区
+
+${tree.join('\n')}
+
+`;
+  return intro + `\`\`\`json
+${JSON.stringify({ ...record, summarySha256: sha(intro) }, null, 2)}
 \`\`\`
 `;
 }
@@ -409,9 +423,6 @@ function versionOf(files) {
   const version = lines[4]?.match(/^\*\*蓝图版本：([\w.-]+)\*\*$/)?.[1];
   ensure(version, '未找到蓝图版本');
   return version;
-}
-function snapshot(record) {
-  return sha(JSON.stringify([record.version, record.identity, record.domains, record.files]));
 }
 function outputPath(location, writing) {
   ensure(location, '需要明确的独立输出目录');
@@ -488,38 +499,12 @@ export function plan(ids, location, base = root) {
 
 export function verify(location) {
   const dir = outputPath(location, false);
-  const files = new Map();
-  function walk(folder) {
-    for (const name of readdirSync(join(dir, folder))) {
-      safeName(name);
-      const file = posix.join(folder, name),
-        full = join(dir, file);
-      if (inspect(full).isDirectory()) {
-        ensure(readdirSync(full).length, '发现清单外空目录 ' + file);
-        walk(file);
-      } else files.set(file, readFileSync(full));
-    }
+  const { files, record } = readDelivery(dir);
+  ensure(utf8(files.get('manifest.md')) === manifest(record), '清单内容不匹配');
+  for (const { path, owner } of record.files) {
+    if (owner !== 'generated')
+      ensure(permitted(path, owner === 'common' ? null : owner), '文件不属于交付范围 ' + path);
   }
-  walk('');
-  ensure(files.has('manifest.md'), '缺少交付清单');
-  const body = utf8(files.get('manifest.md'));
-  const record = JSON.parse(body.match(/```json\n([\s\S]+?)\n```/)?.[1] ?? 'null');
-  ensure(record && body === manifest(record) && record.snapshot === snapshot(record), '清单内容或快照不匹配');
-  const expected = new Set(['manifest.md']);
-  for (const item of record.files) {
-    const { path, owner } = item;
-    ensure(!expected.has(path), '清单路径重复 ' + path);
-    expected.add(path);
-    ensure(
-      owner === 'generated'
-        ? ['README.md', tasks + 'README.md'].includes(path)
-        : permitted(path, owner === 'common' ? null : owner) &&
-            (owner === 'common' || record.domains.some((d) => d.id === owner)),
-      '文件不属于交付范围 ' + path,
-    );
-    ensure(files.has(path) && sha(files.get(path)) === item.sha256, '缺失或内容变化 ' + path);
-  }
-  ensure(files.size === expected.size, '发现清单外文件');
   for (const name of [...common.required, ...mapFiles.map((f) => map + f), cookbook])
     ensure(files.has(name), '缺少公共交付内容 ' + name);
   for (const { id } of record.domains) {

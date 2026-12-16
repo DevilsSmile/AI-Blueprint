@@ -2,7 +2,7 @@ import { commonCapabilities, domains, plan, build, verify } from './package.mjs'
 
 function main([command, ...args]) {
   if (command === 'list' && !args.length) {
-    console.log(`默认携带${commonCapabilities}。可只选公共包，或附加下列专业领域。`);
+    console.log(`默认携带${commonCapabilities}。可只选公共包，建议一个项目只用一个专业领域。升级包必须包含项目已接收的全部领域。`);
     for (const d of domains()) console.log(d.id + ' · ' + d.name + ' — ' + d.description);
     return;
   }

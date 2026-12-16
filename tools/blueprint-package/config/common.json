@@ -46,6 +46,7 @@
     "ai-manual/guide/diagrams/decision.js",
     "ai-manual/guide/diagrams/upgrade.js",
     "ai-manual/guide/diagrams/workflow.js",
+    "ai-governance/src/reception.mjs",
     "ai-governance/docs/inspection.md",
     "ai-governance/docs/rules.md",
     "ai-governance/tasks/general/directory-structure.md"
