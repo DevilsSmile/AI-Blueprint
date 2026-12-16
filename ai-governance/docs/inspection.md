@@ -25,13 +25,7 @@
     "state": "维护中",
     "policy": "ai-governance/docs/rules.md#7-维护与退出"
   },
-  "adoption": {
-    "status": "已采用",
-    "scope": "本项目按AGENTS接入的巡检方法；目标项目自行决定采用",
-    "evidence": [
-      "AGENTS.md#文档治理与轻量会话刷新"
-    ]
-  }
+  "adoption": {"status": "不适用", "scope": "独立发行源码。采用范围与执行证据由使用项目维护。", "evidence": []}
 }
 ```
 <!-- /document-metadata -->

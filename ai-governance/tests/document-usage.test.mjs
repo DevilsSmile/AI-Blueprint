@@ -15,10 +15,10 @@ const exec = promisify(execFile);
 const cli = fileURLToPath(new URL('../cli.mjs', import.meta.url));
 const first = new Date('2026-11-19T16:01:00.000Z');
 async function fixture(t) {
-  const root = await mkdtemp(path.join(tmpdir(), 'SourceProject-document-usage-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'Blueprint-document-usage-'));
   t.after(async () => {
     assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir()));
-    assert(path.basename(root).startsWith('SourceProject-document-usage-'));
+    assert(path.basename(root).startsWith('Blueprint-document-usage-'));
     await rm(root, { recursive: true, force: true });
   });
   await mkdir(path.join(root, 'ai-governance/project'), { recursive: true });

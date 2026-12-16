@@ -15,7 +15,7 @@
   ],
   "owner": {"role":"发行端工具维护者","policy":"ai-governance/docs/rules.md#6-维护责任与授权"},
   "lifecycle": {"state":"维护中","policy":"ai-governance/docs/rules.md#7-维护与退出"},
-  "adoption": {"status":"已采用","scope":"维护原始蓝图产品手册","evidence":["AGENTS.md#项目管家与交互提示词入口"]}
+  "adoption": {"status": "不适用", "scope": "独立发行源码。采用范围与执行证据由使用项目维护。", "evidence": []}
 }
 ```
 <!-- /document-metadata -->

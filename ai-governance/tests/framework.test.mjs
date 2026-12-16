@@ -26,8 +26,8 @@ test('手册隐藏声明沿用顶部唯一声明协议，保留引用且拒绝�
 });
 
 async function fixture(t) {
-  const root = await mkdtemp(path.join(tmpdir(), 'SourceProject-governance-portable-'));
-  t.after(async () => { assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir())); assert(path.basename(root).startsWith('SourceProject-governance-portable-')); await rm(root, { recursive: true, force: true }); });
+  const root = await mkdtemp(path.join(tmpdir(), 'Blueprint-governance-portable-'));
+  t.after(async () => { assert.equal(path.dirname(path.resolve(root)), path.resolve(tmpdir())); assert(path.basename(root).startsWith('Blueprint-governance-portable-')); await rm(root, { recursive: true, force: true }); });
   const put = async (source, value) => { await mkdir(path.dirname(path.join(root, source)), { recursive: true }); await writeFile(path.join(root, source), value); };
   return { root, put };
 }

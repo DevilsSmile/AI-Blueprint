@@ -28,13 +28,7 @@
     "state": "维护中",
     "policy": "ai-governance/docs/rules.md#7-维护与退出"
   },
-  "adoption": {
-    "status": "已采用",
-    "scope": "2026-11-20用户确认实施的默认统计、按需建档及手动结算；实际验证见文末",
-    "evidence": [
-      "AGENTS.md#文档治理与轻量会话刷新"
-    ]
-  }
+  "adoption": {"status": "不适用", "scope": "独立发行源码。采用范围与执行证据由使用项目维护。", "evidence": []}
 }
 ```
 <!-- /document-metadata -->

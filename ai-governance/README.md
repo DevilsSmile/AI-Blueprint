@@ -12,7 +12,7 @@
   "upstream": [{"path": "ai-blueprint/information-assets.md", "relation": "本项目沿信息资产方法建设治理实现；其他项目重新绑定上游"}],
   "owner": {"role": "文档治理框架维护职责", "policy": "ai-governance/docs/rules.md#6-维护责任与授权"},
   "lifecycle": {"state": "维护中", "policy": "ai-governance/docs/rules.md#7-维护与退出"},
-  "adoption": {"status": "已采用", "scope": "已实现的文档工具与巡检入口；采用范围沿AGENTS，工具测试不代表实际内容审查通过", "evidence": ["AGENTS.md#文档治理与轻量会话刷新"]}
+  "adoption": {"status": "不适用", "scope": "独立发行源码。采用范围与执行证据由使用项目维护。", "evidence": []}
 }
 ```
 <!-- /document-metadata -->

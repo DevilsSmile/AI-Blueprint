@@ -10,10 +10,10 @@ import { inspect } from '../src/inspect-documents.mjs';
 import { hashText } from '../src/filesystem.mjs';
 
 async function fixture(t, initialize = true) {
-  const root = await mkdtemp(path.join(tmpdir(), 'SourceProject-governance-current-'));
+  const root = await mkdtemp(path.join(tmpdir(), 'Blueprint-governance-current-'));
   t.after(async () => {
     assert.equal(path.dirname(root), path.resolve(tmpdir()));
-    assert(path.basename(root).startsWith('SourceProject-governance-current-'));
+    assert(path.basename(root).startsWith('Blueprint-governance-current-'));
     await rm(root, { recursive: true, force: true });
   });
   const put = async (p, value) => { await mkdir(path.dirname(path.join(root, p)), { recursive: true }); await writeFile(path.join(root, p), value); };

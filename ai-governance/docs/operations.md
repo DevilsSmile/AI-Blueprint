@@ -25,14 +25,7 @@
     "state": "维护中",
     "policy": "ai-governance/docs/rules.md#7-维护与退出"
   },
-  "adoption": {
-    "status": "已采用",
-    "scope": "当前CLI输入输出和配置协议；采用范围沿项目AGENTS，不扩大发布、发送或清理权限",
-    "evidence": [
-      "AGENTS.md#文档治理与轻量会话刷新",
-      "AGENTS.md#项目事实文档入口"
-    ]
-  }
+  "adoption": {"status": "不适用", "scope": "独立发行源码。采用范围与执行证据由使用项目维护。", "evidence": []}
 }
 ```
 <!-- /document-metadata -->

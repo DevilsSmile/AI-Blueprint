@@ -30,13 +30,7 @@
     "state": "维护中",
     "policy": "ai-governance/docs/rules.md#7-维护与退出"
   },
-  "adoption": {
-    "status": "已采用",
-    "scope": "通用建设方法及场景配置职责；不表示目标项目工具与接手效果已经验证",
-    "evidence": [
-      "AGENTS.md#项目事实文档入口"
-    ]
-  }
+  "adoption": {"status": "不适用", "scope": "独立发行源码。采用范围与执行证据由使用项目维护。", "evidence": []}
 }
 ```
 <!-- /document-metadata -->

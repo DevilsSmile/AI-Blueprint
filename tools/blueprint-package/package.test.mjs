@@ -61,6 +61,7 @@ test('公共预览只读，副本切换身份并保持来源版本，排除当�
   assert.match(files.get(blueprint).toString(), /蓝图身份：迁移蓝图/);
   assert.ok(original.includes('蓝图版本：' + record.version + '**'));
   assert.deepEqual(record.domains, []);
+  assert.deepEqual(files.get('ai-blueprint/LICENSE.md'), readFileSync(join(root, 'LICENSE')));
   for (const file of [
     'ai-blueprint/git-management.md',
     'ai-blueprint/package-reception.md',

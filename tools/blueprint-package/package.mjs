@@ -142,8 +142,6 @@ function convert(file, source, selected) {
     }
     return 'const catalog = ' + JSON.stringify(entries) + ';\n';
   }
-  if (file === 'ai-blueprint/decisions/architecture.md') s = s.replace('SourceProject 第三版', '原始项目第三版');
-  if (file.startsWith('ai-governance/tests/')) s = s.replaceAll('SourceProject-', 'Blueprint-');
   if (file === blueprint) {
     ensure(/^\*\*蓝图身份：原始蓝图\*\*$/m.test(s), '只能从原始蓝图发行');
     s = s.replace(/^\*\*蓝图身份：原始蓝图\*\*$/m, '**蓝图身份：迁移蓝图**');

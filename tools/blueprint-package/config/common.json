@@ -19,6 +19,7 @@
   ],
   "required": [
     "ai-blueprint/README.md",
+    "ai-blueprint/LICENSE.md",
     "ai-blueprint/initialization.md",
     "ai-blueprint/project-adoption.md",
     "ai-blueprint/package-reception.md",
