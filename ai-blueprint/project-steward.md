@@ -77,6 +77,8 @@
 
 巡检统一放在 `ai-governance/tasks/`，按[目录与命名](../ai-governance/docs/inspection.md#71-巡检目录与命名)区分蓝图通用、专业领域通用和项目适配三层。通用巡检默认交付，专业方法随领域交付，项目适配留在当地。接收时优先从项目已有资料定位依据。依赖当地设计的专项直接留在项目层。基础检查由 AI 读原文即可，辅助脚本另行接入。接收时从实际可用配置建立[当地清单](../ai-governance/tasks/README.md)，没有管家也可用配置直接发起。默认由用户主动发起，只读。[目录结构同步巡检](../ai-governance/tasks/general/directory-structure.md)还用于目标初始化及升级时的结构核对，不连带触发其他巡检。选择理由见 [D-015](decisions/project-adoption.md#d-015-通用巡检与专业巡检)。
 
+[全景图一致性巡检](../ai-governance/tasks/general/workflow-map-consistency.md)查图与事实是否相符，[工作流一致性巡检](../ai-governance/tasks/general/workflow-consistency.md)查流程自身是否连通。两者由用户分别发起。明确要求[绘制工作流全景图](workflow-map.md#5-交付和更新)时直接进入绘制方法。
+
 管家可覆盖多个领域，项目按实际阶段和需要选择，不以同时启用下表全部领域作为建设门槛。
 
 | 领域 | 可调查的负面因素与依据 |
