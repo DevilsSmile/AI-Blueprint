@@ -15,29 +15,13 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build, plan, verify } from './package.mjs';
-import { compactManualCss } from './manual.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const software = 'software-engineering';
 const blueprint = 'ai-blueprint/README.md';
 const index = 'ai-governance/tasks/README.md';
-const guideCatalog = 'ai-manual/guide/catalog.js';
+const decisionDiagram = 'ai-blueprint/adoption-check.mmd';
 
-test('手册样式压缩保留后代选择器、计算式、引号内容和行内注释', () => {
-  const css = [
-    '/* 独立注释 */',
-    '.card :hover, .card a {',
-    '  width: calc(100% - 2px);',
-    '  content: "  a, b: /* 保留 */  ";',
-    "  font-family: 'A  B', sans-serif;",
-    '  margin: 0/**/ 1px;',
-    '}',
-  ].join('\n');
-  assert.equal(
-    compactManualCss(css),
-    '.card :hover, .card a{width:calc(100% - 2px);content:"  a, b: /* 保留 */  ";font-family:\'A  B\', sans-serif;margin:0/**/ 1px;}\n',
-  );
-});
 function fixture(t) {
   const dir = mkdtempSync(join(tmpdir(), 'blueprint-export-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -50,6 +34,90 @@ function emit(target, ids = []) {
   assert.equal(result.links, preview.links);
   return result;
 }
+
+function sourceCopy(target, ids = []) {
+  const source = join(dirname(target), 'source');
+  for (const item of plan(ids, target).record.files.filter((f) => f.source)) {
+    const dest = join(source, item.path);
+    mkdirSync(dirname(dest), { recursive: true });
+    copyFileSync(join(root, item.path), dest);
+  }
+  return source;
+}
+
+test('两种包都能从建设指南定位适配源图，读回复核能发现源图改动', (t) => {
+  for (const ids of [[], [software]]) {
+    const target = fixture(t);
+    const { record } = emit(target, ids);
+    assert.equal(record.files.find((item) => item.path === decisionDiagram)?.owner, 'common');
+    assert.match(readFileSync(join(target, 'ai-blueprint/project-adoption.md'), 'utf8'), /\(adoption-check\.mmd\)/);
+    const graph = readFileSync(join(target, decisionDiagram), 'utf8');
+    for (const id of ['enough', 'unknown', 'missing']) {
+      assert.ok(graph.includes(id + '@-->') && graph.includes('%% 连接 ' + id + ' |'));
+    }
+    appendFileSync(join(target, decisionDiagram), '\n%% 变更\n');
+    assert.throws(() => verify(target), /内容变化/);
+  }
+});
+
+test('两种包均从总纲导航源图，节点与连接说明齐全，帮助不依赖离线手册', t => {
+  for (const ids of [[], [software]]) {
+    const { files } = plan(ids, fixture(t));
+    assert.ok(![...files.keys()].some(path => path.startsWith('ai-manual/')));
+    assert.match(files.get('README.md').toString(), /ai-blueprint\/user-guidance\.md/);
+    const index = files.get(blueprint).toString();
+    const graphs = [...files.keys()].filter(path => /^ai-blueprint\/[^/]+\.mmd$/.test(path));
+    assert.ok(graphs.includes('ai-blueprint/upgrade.mmd'));
+    for (const path of graphs) {
+      assert.ok(index.includes('(' + path.split('/')[1] + ')'), path);
+      const source = files.get(path).toString();
+      const ids = pattern => [...source.matchAll(pattern)].map(match => match[1]).sort();
+      const nodes = ids(/(?:^|\s)(\w+)[\[{]"/gm);
+      const edges = ids(/(\w+)@(?:-->|-\.->)/g);
+      assert.ok(nodes.length && edges.length, path);
+      assert.deepEqual(ids(/^%% (\w+) \|/gm), [...new Set(nodes)], path);
+      assert.deepEqual(ids(/^%% 连接 (?!ID )(\w+) \|/gm), edges, path);
+      assert.equal(new Set(edges).size, edges.length, path);
+      assert.ok(nodes.includes(source.match(/^%% 导航 .+ \| (\w+)$/m)?.[1]), path);
+    }
+    if (ids.length) {
+      const recipe = 'ai-cookbook/software-engineering/design.md';
+      assert.ok(files.has(recipe));
+    }
+  }
+});
+
+test('按领域收录源图，核对正文、连接与子图依赖，巡检配图不生成额外任务', (t) => {
+  const target = fixture(t);
+  const source = sourceCopy(target, [software]);
+  const recipe = 'ai-cookbook/software-engineering/recipe.mmd';
+  const sidecar = 'ai-governance/tasks/general/check.mmd';
+  const child = '%% task | book | ../../ai-blueprint/adoption-check | 核对 | 输入 | 结果';
+  const edge = '%% 连接 ready | 已核实 | 交接 | 接收 | 退回 | README.md、testing.md §1';
+  writeFileSync(join(source, recipe), ['%% 正文 README.md', child, edge, 'flowchart LR', 'task ready@--> done'].join('\n'));
+  writeFileSync(join(source, sidecar), '%% 正文 workflow-consistency.md\nflowchart TB\n  a --> b\n');
+  const common = plan([], target, source).files;
+  assert.ok(!common.has(recipe) && common.has(sidecar));
+  assert.doesNotMatch(common.get(index).toString(), /check\.mmd/);
+  const selected = plan([software], target, source);
+  assert.equal(selected.record.files.find((item) => item.path === recipe)?.owner, software);
+  for (const [note, error] of [
+    ['%% 正文 missing.md', /缺少依赖/],
+    ['%% 正文 README.md#absent', /锚点失效/],
+    [child.replace('adoption-check', 'absent.mmd'), /缺少依赖/],
+    [child.replace('adoption-check', 'README.md#test'), /子图路径无效/],
+    [edge.replace('testing.md', 'absent.md'), /缺少依赖/],
+    [edge.replace('README.md、testing.md §1', ''), /正文引用无效/],
+  ]) {
+    writeFileSync(join(source, recipe), note + '\nflowchart TB\n  a --> b\n');
+    assert.throws(() => plan([software], target, source), error);
+  }
+  writeFileSync(join(source, recipe), 'flowchart TB\n  a --> b\n');
+  appendFileSync(join(source, decisionDiagram), '\n%% 正文 ../ai-cookbook/software-engineering/README.md\n');
+  assert.throws(() => plan([software], target, source), /越过领域边界/);
+  assert.throws(() => plan([], target, source), /缺少依赖/);
+  assert.equal(existsSync(target), false);
+});
 
 test('公共预览只读，副本切换身份并保持来源版本，排除当地资料和发行工具', (t) => {
   const target = fixture(t);
@@ -67,13 +135,6 @@ test('公共预览只读，副本切换身份并保持来源版本，排除当�
     'ai-blueprint/package-reception.md',
     'ai-blueprint/project-upgrade.md',
     'ai-blueprint/skill-adaptation.md',
-    'ai-manual/README.md',
-    'ai-manual/index.html',
-    'ai-manual/guide/pages.js',
-    'ai-manual/guide/examples/general.js',
-    'ai-manual/guide/manual.css',
-    'ai-manual/guide/app.js',
-    guideCatalog,
     'ai-governance/cli.mjs',
     'ai-governance/tasks/general/directory-structure.md',
     'tools/workflow-map/generate.mjs',
@@ -83,10 +144,6 @@ test('公共预览只读，副本切换身份并保持来源版本，排除当�
   ])
     assert.ok(files.has(file), file);
   assert.match(files.get('ai-cookbook/README.md').toString(), /未附专业配方/);
-  assert.doesNotMatch(files.get(guideCatalog).toString(), /software-engineering/);
-  assert.doesNotMatch(files.get('ai-manual/index.html').toString(), /software-engineering/);
-  assert.ok(!files.has('ai-manual/guide/examples/software-engineering.js'));
-  assert.ok(!files.has('ai-manual/architecture.html'));
   assert.match(files.get('ai-blueprint/user-guidance.md').toString(), /💡 蓝图提示/);
   const guide = files.get('ai-blueprint/project-adoption.md').toString();
   assert.match(guide, /user-guidance\.md#11-蓝图提示/);
@@ -110,8 +167,6 @@ test('公共包和专业包都能从建设指南找到 Skill 适配提示，不�
     const guide = files.get('ai-blueprint/project-adoption.md').toString();
     assert.match(guide, /\(skill-adaptation\.md#3-调用异常与提示\)/);
     assert.match(files.get('ai-blueprint/skill-adaptation.md').toString(), /💡 蓝图提示/);
-    assert.match(files.get(guideCatalog).toString(), /ai-blueprint\/skill-adaptation\.md/);
-    assert.match(files.get('ai-manual/advanced-usage.md').toString(), /Skill 适配/);
     for (const file of files.keys()) assert.doesNotMatch(file, /(^|\/)SKILL\.md$/i);
   }
 });
@@ -122,21 +177,11 @@ test('同一领域选择去重，专业导航与实际巡检相符，构建后�
     twice = plan([software, software], target);
   assert.equal(one.record.snapshot, twice.record.snapshot);
   assert.equal(twice.record.domains.length, 1);
-  const guide = 'ai-manual/index.html';
-  const examples = 'ai-manual/guide/examples/software-engineering.js';
-  assert.equal(one.record.files.find((f) => f.path === examples)?.owner, software);
-  assert.match(one.files.get(examples).toString(), /代码审查/);
-  assert.equal(
-    one.files.get(guide).toString(),
-    readFileSync(join(root, guide), 'utf8').replaceAll('\r\n', '\n'),
-  );
-  assert.match(one.files.get(guideCatalog).toString(), /ai-cookbook\/software-engineering\/design\.md/);
-  assert.match(one.files.get(guideCatalog).toString(), /professional-software-engineering/);
   assert.match(one.files.get('ai-cookbook/README.md').toString(), /software-engineering\/README.md/);
   assert.ok(one.files.has('ai-cookbook/software-engineering/decisions.md'));
   const menu = one.files.get(index).toString();
   for (const file of one.files.keys()) {
-    if (file.startsWith('ai-governance/tasks/') && file !== index)
+    if (file.startsWith('ai-governance/tasks/') && file !== index && file.endsWith('.md'))
       assert.ok(menu.includes('(' + file.slice('ai-governance/tasks/'.length) + ')'));
   }
   assert.match(menu, /professional-software-engineering/);
@@ -182,13 +227,7 @@ for (const [name, change, reason] of [
 
 test('来源副本缺失依赖、错误锚点、交付身份和目录混入均在写入前拦截', (t) => {
   const target = fixture(t);
-  const source = join(dirname(target), 'source');
-  const { record } = plan([], target);
-  for (const item of record.files.filter((f) => f.source)) {
-    const dest = join(source, item.path);
-    mkdirSync(dirname(dest), { recursive: true });
-    copyFileSync(join(root, item.path), dest);
-  }
+  const source = sourceCopy(target);
   const doc = join(source, blueprint),
     original = readFileSync(doc, 'utf8');
   for (const [text, reason] of [
@@ -201,32 +240,6 @@ test('来源副本缺失依赖、错误锚点、交付身份和目录混入均�
     assert.throws(() => plan([], target, source), reason);
   }
   writeFileSync(doc, original);
-  const guide = join(source, guideCatalog);
-  const content = readFileSync(guide, 'utf8');
-  writeFileSync(guide, content.replace('"related": "tools/workflow-map/"', '"related": "missing/"'));
-  assert.throws(() => plan([], target, source), /手册关联节点失效/);
-  writeFileSync(guide, content);
-  const daily = join(source, 'ai-manual/daily-use.md');
-  const before = readFileSync(daily, 'utf8');
-  appendFileSync(daily, '\n正文已更新。\n');
-  assert.throws(() => plan([], target, source), /重新生成离线指南/);
-  writeFileSync(daily, before);
-  const general = join(source, 'ai-manual/guide/examples/general.js');
-  const examples = readFileSync(general, 'utf8');
-  writeFileSync(general, examples.replace('ai-blueprint/project-steward.md', 'missing.md'));
-  assert.throws(() => plan([], target, source), /示例关联节点失效/);
-  writeFileSync(general, examples);
-  const diagram = join(source, 'ai-manual/guide/diagrams/blueprint.js');
-  const data = readFileSync(diagram, 'utf8');
-  for (const [key, reason] of [
-    ['to', /流程图连线无效/],
-    ['open', /子图不存在/],
-    ['path', /缺少流程节点说明/],
-  ]) {
-    writeFileSync(diagram, data.replace(new RegExp('"' + key + '": "[^"]+"'), '"' + key + '": "missing"'));
-    assert.throws(() => plan([], target, source), reason);
-  }
-  writeFileSync(diagram, data);
   writeFileSync(join(source, 'ai-blueprint', 'private.json'), '{}');
   assert.throws(() => plan([], target, source), /超出标准/);
   assert.equal(existsSync(target), false);

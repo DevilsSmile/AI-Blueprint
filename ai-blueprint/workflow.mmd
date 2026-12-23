@@ -1,0 +1,38 @@
+%% 图集 AI-Blueprint
+%% 图名 工作流设计与试用
+%% 导航 工作流设计与试用 | book | goal
+%% 正文 workflow-design.md
+flowchart TB
+  goal["明确交付目标"] inspect@-->|开始调查| survey["核对现有做法"]
+  survey refine@-->|需要设计| design["识别工作节点"]
+  design connect@-->|核对连接| handoff["设计交接"]
+  design criteria@-->|核对验收| rules["确定检查条件"]
+  handoff join@-->|汇合| minimum["组装最小流程"]
+  rules accept@-->|汇合| minimum
+  minimum test@-->|条件具备| trial["真实任务试用"]
+  trial adjust@-->|发现偏差| design
+  trial confirm@-->|符合预期| adopt["确认采用范围"]
+  adopt draw@-->|用户需要| map["按需绘制全景图"]
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% goal | book | - | 确认服务对象和验收。 | 意图与限制 | 本次边界
+%% survey | book | adoption-check.mmd | 选择可复用部分。 | 既有方法 | 缺口与依据
+%% design | book | - | 区分职责与停止条件。 | 目标与证据 | 节点输入和交付
+%% handoff | book | - | 分开说明触发和接收。 | 上下游节点 | 交接及失败去向
+%% rules | book | - | 核实标准适用范围。 | 判断依据 | 验收方式
+%% minimum | book | - | 核对交接和检查条件。 | 节点与连接 | 可试用草案
+%% trial | book | - | 观察正常与退回路径。 | 样本及授权 | 实际结果
+%% adopt | book | - | 区分采用和验证。 | 试用证据 | 适用范围
+%% map | book | - | 基于实际采用关系制图。 | 当地依据 | 项目视图
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 inspect | 意图足以定位 | 目标及限制 | 能查相近做法 | 多种结果影响交付时澄清 | workflow-design.md
+%% 连接 refine | 已发现缺口 | 依据与边界 | 缺口明确 | 沿用即可时停止 | project-adoption.md
+%% 连接 connect | 存在上下游 | 节点交付 | 可说明接收方 | 不按章节推断顺序 | workflow-design.md
+%% 连接 criteria | 存在判断点 | 交付要求 | 依据可追溯 | 未知条件标明待证 | workflow-design.md
+%% 连接 join | 连接已核实 | 触发与退回 | 交接可执行 | 缺证据时只保留局部流程 | workflow-design.md
+%% 连接 accept | 验收可判断 | 检查项与依据 | 能判断是否通过 | 必要条件未定时保留草案 | workflow-design.md
+%% 连接 test | 获准试用 | 最小流程 | 有真实输入 | 仅推演不算实测 | workflow-design.md
+%% 连接 adjust | 实际交接失败 | 偏差与反例 | 可定位问题 | 调整后重试 | workflow-design.md
+%% 连接 confirm | 已有实测 | 结果与未覆盖项 | 采用范围已确认 | 不外推到其他任务 | project-adoption.md
+%% 连接 draw | 已提出制图 | 采用关系 | 资料和工具可用 | 缺条件只给可核实部分 | workflow-map.md

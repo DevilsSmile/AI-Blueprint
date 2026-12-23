@@ -41,7 +41,7 @@
 
 固定用途：`development`开发／实施，`requirements`需求整理，`cases`用例设计，`testing`测试执行，`design`设计，`coordination`任务接手／路由，`inspection`巡检，`indexing`关系／统计扫描。indexing保留既有统计字段和值，表示扫描用途，不对应已退出的生成索引命令。按本次读取的实际用途选择，不按会话名称机械分类。巡检过程中为判断正确性读取的文档计inspection；实际进入获准修复时才计development。
 
-范围直接复用项目配置 `scope.include/exclude`，不是全盘任意文件。按目标项目实际范围绑定协作入口、项目正文、蓝图、手册及专业配方。历史目录和治理框架自身默认排除。文件不存在、越界、符号链接、非Markdown、超出读取字节预算或空文件不登记。移动／改名按新路径重新记录，旧路径在noLongerInScope提示，不按相同文件名或内容自动继承。
+范围直接复用项目配置 `scope.include/exclude`，不是全盘任意文件。按目标项目实际范围绑定协作入口、项目正文、蓝图、当地使用说明及专业配方。历史目录和治理框架自身默认排除。文件不存在、越界、符号链接、非Markdown、超出读取字节预算或空文件不登记。移动／改名按新路径重新记录，旧路径在noLongerInScope提示，不按相同文件名或内容自动继承。
 
 数据路径由现有项目配置的 `execution.paths.writeLock` 父目录派生为 `document-usage/state.json`；例如 `ai-governance/runtime/document-usage/state.json`。该目录已有Git排除，所有使用同一项目目录的会话共享记录，不随代码提交。独立克隆或其他工作目录不自动合并；迁移项目机器或清理runtime前须保留该文件，否则不能恢复使用历史。
 

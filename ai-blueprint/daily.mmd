@@ -1,0 +1,40 @@
+%% 图集 AI-Blueprint
+%% 图名 日常任务如何交付
+%% 导航 日常任务如何交付 | book | request
+%% 正文 project-steward.md
+flowchart TB
+  request["辨认用户意图"] explain@-->|只问用法| help["按需解释"]
+  request locate@-->|请求执行| steward["定位项目入口"]
+  steward steps@-->|核实步骤| flow["查执行步骤"]
+  steward basis@-->|核实标准| rules["查判断标准"]
+  flow perform@-->|执行| action["核对讲义和原文"]
+  rules apply@-->|对照| action
+  action review@-->|复核| verify["检查交付条件"]
+  verify retry@-->|可补查| action
+  verify blocked@-->|资料不足| follow["接续未决问题"]
+  verify finish@-->|完成核对| deliver["交付检查结果"]
+  follow partial@-->|部分交付| deliver
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% request | book | - | 以只读核对讲义引用为例。 | 目标和限制 | 请求类型
+%% help | book | - | 仅问用法时在此结束。 | 有效入口 | 可行做法与限制
+%% steward | book | - | 查当前采用状态。 | 工作请求 | 正式依据
+%% flow | book | - | 找到本次工作方法。 | 目标与入口 | 有效步骤
+%% rules | book | - | 核实引用格式和原文要求。 | 检查对象 | 适用标准
+%% action | book | - | 逐条比对可读材料。 | 步骤与标准 | 证据清单
+%% verify | book | - | 复核出处及覆盖范围。 | 实际结果 | 差异与遗漏
+%% deliver | book | - | 保留原稿。 | 证据与限制 | 检查报告
+%% follow | book | - | 留下恢复条件。 | 缺失材料 | 待核实项
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 explain | 用户探索能力 | 意图与已知条件 | 能说明实际接入情况 | 未核实不承诺执行 | user-guidance.md
+%% 连接 locate | 有明确工作 | 请求与授权 | 范围可识别 | 重要歧义先澄清 | collaboration.md
+%% 连接 steps | 已定位入口 | 工作对象 | 方法适用 | 无预设可提出替代方案 | project-steward.md
+%% 连接 basis | 已定位入口 | 核对目标 | 判断依据有效 | 依据冲突时查原文 | project-steward.md
+%% 连接 perform | 已获授权 | 操作步骤 | 所需材料可读 | 缺材料单列 | project-steward.md
+%% 连接 apply | 已核实标准 | 判定条件 | 与对象匹配 | 未知项不强判 | project-steward.md
+%% 连接 review | 比对结束 | 逐项结果 | 可追溯到原文 | 不可见处标明 | project-steward.md
+%% 连接 retry | 发现遗漏 | 漏项与位置 | 资料可得 | 超出权限停止 | project-steward.md
+%% 连接 blocked | 必要原文不可得 | 已查范围 | 已列补证条件 | 未授权不写待办 | project-steward.md
+%% 连接 finish | 可报告结果 | 结论及出处 | 已说明未覆盖项 | 不擅改原文 | project-steward.md
+%% 连接 partial | 仍有待核实项 | 缺口与后续步骤 | 区分已核和未核 | 不声称全部通过 | project-steward.md

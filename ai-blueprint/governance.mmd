@@ -1,0 +1,35 @@
+%% 图集 AI-Blueprint
+%% 图名 按目标开展巡检
+%% 导航 按目标开展巡检 | book | choose
+%% 正文 ../ai-governance/docs/inspection.md
+flowchart TB
+  choose["选择巡检任务"] shared@-->|跨领域| general["通用巡检"]
+  choose specific@-->|专业检查| domain["专业巡检"]
+  choose custom@-->|当地要求| local["项目巡检"]
+  general apply@-->|通用依据| inspect["核对现行依据"]
+  domain verify@-->|专业依据| inspect
+  local project@-->|当地依据| inspect
+  inspect deliver@-->|交付| report["报告偏差与证据"]
+  report change@-->|另获授权| adjust["调整项目资料"]
+  report defer@-->|需要接续| pending["留待接续"]
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% choose | book | - | 先查当地入口。 | 用户目标 | 适用范围
+%% general | book | - | 跨领域检查。 | 公共任务 | 适用方法
+%% domain | book | - | 核实实际携带的领域。 | 专业要求 | 领域方法
+%% local | book | - | 核实项目的专用约定。 | 当地配置 | 专用条件
+%% inspect | book | - | 默认只读。 | 适用方法和材料 | 实际发现
+%% report | book | - | 说明依据影响与未覆盖部分。 | 核对结果 | 检查报告
+%% adjust | book | documents.mmd | 只改已授权部分。 | 修正范围 | 修正及复核结果
+%% pending | book | - | 说明下一步所需条件。 | 未决问题 | 恢复依据
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 shared | 用户发起通用检查 | 检查范围 | 任务匹配 | 没有依据不强判 | ../ai-governance/docs/inspection.md
+%% 连接 specific | 涉及专业约束 | 领域及任务 | 已有适用方法 | 未随包提供时说明 | ../ai-governance/docs/inspection.md
+%% 连接 custom | 有专用任务 | 项目入口 | 配置有效 | 缺配置说明影响 | ../ai-governance/docs/inspection.md
+%% 连接 apply | 已定位方法 | 适用检查项 | 能获取对象 | 缺资料列未覆盖 | ../ai-governance/docs/inspection.md
+%% 连接 verify | 已核实适用条件 | 领域要求 | 依赖可用 | 不能运行时不报通过 | ../ai-governance/docs/inspection.md
+%% 连接 project | 已定位约定 | 具体条件 | 已确定检查对象 | 有冲突先核实 | ../ai-governance/docs/inspection.md
+%% 连接 deliver | 检查结束 | 事实及限制 | 证据可追溯 | 工具失败单列 | ../ai-governance/docs/inspection.md
+%% 连接 change | 用户要求修正 | 偏差及影响 | 可以定位正式资料 | 只读请求到报告结束 | information-assets.md
+%% 连接 defer | 问题未决 | 缺口与恢复条件 | 仍有跟进价值 | 未授权不写文件 | information-assets.md

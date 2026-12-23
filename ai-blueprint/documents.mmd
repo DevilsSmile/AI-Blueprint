@@ -1,0 +1,29 @@
+%% 图集 AI-Blueprint
+%% 图名 资料怎样支撑交接
+%% 导航 资料怎样支撑交接 | book | project
+%% 正文 information-assets.md
+flowchart TB
+  project["项目目标"] steps@-->|约定步骤| flow["工作流程"]
+  project criteria@-->|确定标准| standard["执行规范"]
+  flow link@-->|核对上下游| handoff["交接规则"]
+  standard apply@-->|确定接收条件| handoff
+  handoff perform@-->|具体复核| module["具体工作对象"]
+  module defer@-->|存在缺口| todo["待办与未决问题"]
+  todo resume@-->|条件恢复| module
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% project | book | - | 以讲义复核示范资料归属。 | 项目约定 | 有效要求
+%% flow | book | workflow.mmd | 说明编辑复核与发布分工。 | 目标 | 步骤与责任
+%% standard | book | - | 明确引用格式和依据。 | 项目约定 | 共同标准
+%% handoff | book | - | 明确原文和引用清单要求。 | 上下游条件 | 接收及退回规则
+%% module | book | daily.mmd | 在对应讲义保留结果。 | 讲义及依据 | 复核记录
+%% todo | book | - | 只保留缺口与恢复条件。 | 未决事项 | 补证要求
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 steps | 需要多人接续 | 交付目标 | 能识别职责 | 已有做法先沿用 | workflow-design.md
+%% 连接 criteria | 有共同要求 | 可复用约定 | 适用范围明确 | 个别例外留在对象内 | information-assets.md
+%% 连接 link | 发生交接 | 工作产出 | 能确认下一步输入 | 无依据不推定先后 | workflow-design.md
+%% 连接 apply | 标准适用 | 检查依据 | 能判断退回条件 | 冲突回查决定 | information-assets.md
+%% 连接 perform | 已获任务授权 | 原文和清单 | 输入完整 | 不完整则退回补充 | information-assets.md
+%% 连接 defer | 发现缺失 | 缺口与出处 | 需要后续跟进 | 无写入授权只报告 | information-assets.md
+%% 连接 resume | 材料已补齐 | 补证与原任务 | 仍在授权范围 | 结果归回原对象 | information-assets.md

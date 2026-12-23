@@ -34,7 +34,7 @@
 
 ### 接收命令
 
-从可信来源取得完整新包后，在目标根目录使用包内工具。示例包名为 `Delivery`，实际使用时替换为原目录名。只需 Node.js 内置模块，不依赖 Git、治理配置或来源工程。工具只写单份基线，不安装、删除文件或代替授权。指纹检查不能证明来源可信。
+从可信来源取得完整新包后，在目标根目录使用包内工具。将示例中的 `Delivery` 替换为含 `manifest.md` 的蓝图目录原名。按[交付结构](../../ai-blueprint/package-reception.md#2-交付结构与核验)从统一发行包接收时，使用复制到目标根目录的 `AI-Blueprint-Package`。不要将外层目录传给 `--package`。只需 Node.js 内置模块，不依赖 Git、治理配置或来源工程。工具只写单份基线，不安装、删除文件或代替授权。指纹检查不能证明来源可信。
 
 ```powershell
 node Delivery/ai-governance/cli.mjs reception verify
@@ -55,7 +55,7 @@ node Delivery/ai-governance/cli.mjs reception check --root .
 node Delivery/ai-governance/cli.mjs reception save --root . --expect <check返回的expect>
 ```
 
-- check 只读核验正式文件，蓝图与手册不得混入旧条目。其他区域已有明确当地适配时，逐项传 `--adapted ai-governance/tasks/README.md` 等相对路径，并在 save 中沿用。仅允许存在且已核准的差异，不能跳过缺失文件。仍须核对未交付项、实际导航、用户扩展及项目能力。
+- check 只读核验正式文件，蓝图不得混入旧条目。旧版随附手册仍参与差异检查，按[升级方法](../../ai-blueprint/project-upgrade.md)核实当地内容与授权，接收命令不会删除文件。旧手册有残留时先停止保存基线，按授权承接和移出旧文件后再检查。其他区域已有明确当地适配时，逐项传 `--adapted ai-governance/tasks/README.md` 等相对路径，并在 save 中沿用。仅允许存在且已核准的差异，不能跳过缺失文件。仍须核对未交付项、实际导航、用户扩展及项目能力。
 - 必要验证通过后，save 重新核对同一包、基线与现场，按检查指纹更新 `ai-docs/02-project/blueprint-baseline.json`，同内容不重写。不要并发接收。中断后重新比较；发现损坏时保留现场，查明归属后再处置。清理前重新核对交付目录，不依据历史摘要删除。
 - 缺 Node.js 时用系统已有工具核对实际字节和清单，仅保存 `{"schemaVersion":1,"version":"实际版本","domains":[],"files":{}}` 同结构的当前基线。填实领域 ID 数组及全部正式路径到 `sha256` 的映射，排除包根 README 和 manifest。缺 Git 不影响接收。仅能阅读文档时仍可继续分析和非破坏性建设，不能证明安全时暂停受影响的覆盖和清理。
 

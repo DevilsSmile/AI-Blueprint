@@ -1,0 +1,25 @@
+%% 首页
+%% 图集 AI-Blueprint
+%% 图名 蓝图与项目怎样协作
+%% 导航 蓝图与项目怎样协作 | book | docs
+%% 正文 README.md
+flowchart TB
+  method["通用建设方法"] guide@-->|建设时| docs["项目正式资料"]
+  recipe["专业配方"] select@-->|按需选用| docs
+  docs locate@-->|执行时| work["日常任务"]
+  docs inspect@-->|用户发起| check["按需巡检"]
+  check feedback@-->|授权修正| docs
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% method | book | blueprint.mmd | 判断是否需要建设。 | 目标和现状 | 适用方法
+%% recipe | book | cookbook.mmd | 核实领域及适用边界。 | 专业任务 | 备选做法
+%% docs | book | documents.mmd | 以当地入口和实际证据为准。 | 项目决定与材料 | 现行依据
+%% work | book | daily.mmd | 从用户目标选择已有能力。 | 请求与授权 | 成果与限制
+%% check | book | governance.mmd | 只检查指定范围。 | 巡检目标 | 偏差与证据
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 guide | 建设有需求 | 通用原则 | 能对应当地任务 | 够用就沿用 | project-adoption.md
+%% 连接 select | 需要专业方法 | 配方和限制 | 当地确认采用范围 | 无配方可另行设计 | ../ai-cookbook/README.md
+%% 连接 locate | 收到具体请求 | 现行方法和材料 | 任务与权限明确 | 仅问用法时只解释 | user-guidance.md
+%% 连接 inspect | 用户指定检查 | 现行依据与对象 | 可界定检查范围 | 缺依据时报告限制 | ../ai-governance/docs/inspection.md
+%% 连接 feedback | 已决定修正 | 偏差证据与授权 | 维护位置明确 | 未决只报告 | information-assets.md

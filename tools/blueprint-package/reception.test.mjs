@@ -1,4 +1,5 @@
 // 发行端隔离场景。只有测试夹具模拟 AI 的同步动作，接收命令本身不安装正式资料。
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync,
@@ -180,4 +181,32 @@ test('专业项目的一份当地变更只返回该条，升级前后的清单�
   assert.deepEqual(p.run('compare','--changed').files,[{path,status:'custom',movedFrom:undefined}]);
   assert.deepEqual(p.run('compare','--conflicts').files,[]);
   assert.ok(!Object.hasOwn(JSON.parse(readFileSync(p.file(base))).files,'tools/workflow-map/data.json'));
+});
+
+test('旧手册及当地修改先列差异，不能借换版删除或让旧文件混入新基线', t => {
+  const p = scenario(t);
+  p.sync();
+  mkdirSync(dirname(p.file(base)), {recursive:true});
+  p.accept(p);
+  const old = JSON.parse(readFileSync(p.file(base)));
+  old.version = '1.1.0';
+  const path = 'ai-manual/index.html';
+  const privateFile = 'ai-manual/local.md';
+  old.files[path] = createHash('sha256').update('old').digest('hex');
+  put(p.file(base), JSON.stringify(old));
+  put(p.file(path), 'old');
+  assert.equal(p.run('compare','--path',path).file.status, 'omitted');
+  put(p.file(path), 'custom');
+  put(p.file(privateFile), 'local');
+  assert.equal(p.run('compare','--path',path).file.status, 'omittedModified');
+  assert.equal(p.run('compare','--path',privateFile).file.status, 'localOnly');
+  assert.ok(p.run('check').blocked);
+  assert.throws(() => p.run('check','--adapted',path), /无法豁免/);
+  assert.equal(readFileSync(p.file(path),'utf8'), 'custom');
+  assert.deepEqual(JSON.parse(readFileSync(p.file(base))), old);
+  renameSync(p.file('ai-manual'), p.file('preserved'));
+  assert.equal(p.run('compare','--path',path).file.status, 'retired');
+  p.accept(p);
+  assert.ok(!JSON.parse(readFileSync(p.file(base))).files[path]);
+  assert.equal(readFileSync(p.file('preserved/local.md'),'utf8'), 'local');
 });

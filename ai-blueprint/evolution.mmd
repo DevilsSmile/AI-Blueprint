@@ -1,0 +1,35 @@
+%% 图集 AI-Blueprint
+%% 图名 实践经验怎样进入迁移包
+%% 导航 实践经验怎样进入迁移包 | book | practice
+%% 正文 package-reception.md
+flowchart TB
+  practice["研判项目经验"] specialize@-->|专业经验| recipe["提炼专业做法"]
+  practice generalize@-->|通用经验| method["反馈通用方法"]
+  practice inspect@-->|检查经验| check["归纳巡检方法"]
+  recipe include@-->|按领域| build["发行端选择范围"]
+  method common@-->|公共能力| build
+  check filter@-->|分层选取| build
+  build emit@-->|预览确认| package["生成并核验"]
+  package first@-->|首次接收| receive["目标项目接收"]
+  package update@-->|已有版本| upgrade["已有版本换版"]
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% practice | book | documents.mmd | 核实适用边界和来源。 | 任务与证据 | 候选经验
+%% recipe | book | cookbook.mmd | 交给所属专业评估。 | 领域经验 | 候选配方
+%% method | book | blueprint.mmd | 原始蓝图维护者裁定。 | 跨领域经验 | 通用改进
+%% check | book | governance.mmd | 分清公共专业与当地。 | 检查经验 | 可复用检查
+%% build | book | - | 只打包已收录资产。 | 范围与授权 | 交付预览
+%% package | book | - | 核对蓝图身份、清单和依赖。独立交付或放入统一发行目录时均保留包内 manifest.md。 | 确认的预览 | 可独立接收的蓝图迁移包
+%% receive | book | initialization.mmd | 依据本地条件判断。 | 交付包和当地资料 | 实际采用与限制
+%% upgrade | book | upgrade.mmd | 先核实完整领域。 | 旧基线和新包 | 差异及处置
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 specialize | 有领域条件 | 方法与实践依据 | 已处理私有信息 | 不足以复用时留在当地 | ../ai-cookbook/README.md
+%% 连接 generalize | 存在跨领域问题 | 证据与建议 | 由原始蓝图评估 | 不改写其他项目 | README.md
+%% 连接 inspect | 存在复核需求 | 检查依据 | 可区分适用范围 | 专用任务留在当地 | ../ai-governance/docs/inspection.md
+%% 连接 include | 已收录且选择 | 配方及依赖 | 领域完整 | 依赖不齐不交付 | package-reception.md
+%% 连接 common | 已正式纳入 | 通用方法 | 发行范围明确 | 候选建议不随包 | package-reception.md
+%% 连接 filter | 检查方法可交付 | 公共及所选任务 | 依赖可用 | 排除当地配置 | package-reception.md
+%% 连接 emit | 已有发行授权 | 预览与指纹 | 工作区未变 | 变化后重新预览 | package-reception.md
+%% 连接 first | 目标尚未接入 | 核验后的独立包 | 清单完整 | 接收另需当地授权 | package-reception.md
+%% 连接 update | 已有接收记录 | 新版蓝图清单及领域 | 已识别当前范围 | 缺领域时停止，独立配方参考包不能补齐 | project-upgrade.md

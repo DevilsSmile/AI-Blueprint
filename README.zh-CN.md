@@ -1,8 +1,8 @@
 # AI-Blueprint · AI 项目蓝图
 
-[English](README.md) · [下载 v1.1.0](https://github.com/DevilsSmile/AI-Blueprint/releases/tag/v1.1.0) · [MIT 许可证](LICENSE)
+[English](README.md) · [已发布版本](https://github.com/DevilsSmile/AI-Blueprint/releases) · [MIT 许可证](LICENSE)
 
-**让下一次 AI 会话能接着上一次的工作继续。** 把重要决定、工作步骤和验证结果留在项目文件里，换一个人或换一个会话，都能查到依据。这里有中文离线手册、工作流全景图生成器，以及升级时核对本地修改的工具。
+**让下一次 AI 会话能接着上一次的工作继续。** 把重要决定、工作步骤和验证结果留在项目文件里，换一个人或换一个会话，都能查到依据。这里有可直接阅读的工作流源图、工作流全景图生成器，以及升级时核对本地修改的工具。
 
 以虚构的周刊为例。一篇稿件要同时出纸样和网页样稿，只完成纸样能不能开始校对？校对退回后谁来处理？图中的方格表示工作，圆点说明交接条件，橙色虚线标出退回路径。
 
@@ -10,7 +10,9 @@
 
 ## 先在本机体验
 
-**不安装软件也能看手册。** 下载并解压源码，保留 `guide/` 目录，在浏览器中打开 `ai-manual/index.html`。从「使用示例」复制任务说法，或进入「运作流程图」查看一个步骤如何衔接下一个步骤。
+**v1.2 源码预览**新增按 Mermaid 源图查交接的方法。试着问 AI「请读 [适配判断源图](ai-blueprint/adoption-check.mmd)，为什么没找到记录时不能直接决定补建？」核对它能否区分 `unknown` 和 `missing`，并说清何时可以沿用现有资料。直接阅读不依赖查看器。
+
+**第一次使用？** 给 AI 一份材料，说明希望得到什么，也可以先问「按当前条件，我能从哪里开始？只介绍用法。」从[蓝图总纲](ai-blueprint/README.md#按任务读源图)可以直接查阅源图与方法。
 
 **要亲手生成上图**，在源码根目录执行下面两条命令。已在 Node.js 24 验证，无需安装依赖或提供 API 密钥。
 
@@ -35,23 +37,26 @@ node tools/blueprint-package/cli.mjs list
 
 ## 用在自己的项目里
 
-从 [Release](https://github.com/DevilsSmile/AI-Blueprint/releases/tag/v1.1.0) 选择一个迁移包。两种包都包含离线手册、巡检方法和 SHA-256 交付清单。
+从 [Releases](https://github.com/DevilsSmile/AI-Blueprint/releases) 选择一个迁移包，以实际发布的附件为准。下表列出 v1.2 的预定文件名。两种包都包含巡检方法、蓝图源图与按需引导方法和 SHA-256 交付清单。
 
 | 文件 | 适用场景 |
 | --- | --- |
-| `AI-Blueprint-Common-v1.1.0.zip` | 公共包，从任意领域的一项实际工作开始 |
-| `AI-Blueprint-Software-v1.1.0.zip` | 软件工程包，在公共能力上增加需求、设计、开发、评审、测试与修复方法 |
+| `AI-Blueprint-Common-v1.2.zip` | 公共包，从任意领域的一项实际工作开始 |
+| `AI-Blueprint-Software-v1.2.zip` | 软件工程包，在公共能力上增加需求、设计、开发、评审、测试与修复方法 |
 
-解压并保留包内目录原名，先把整个文件夹放进目标项目的**测试副本**。软件工程包可以在目标项目根目录执行以下只读检查。
+解压后，找到同时含 `README.md`、`manifest.md` 和 `ai-governance/` 的蓝图目录。保留原名，只把这个目录复制到目标项目的**测试副本**根目录。
+
+- **独立迁移包**使用包内原目录名。下面的命令以软件工程版为例，公共版将目录名换成 `AI-Blueprint-Common-v1.2`。
+- **AI-Works 统一发行包**先读外层 `README.md` 和 `release.json`。若含蓝图，命令中的目录名换成 `AI-Blueprint-Package`。外层、配方参考包和其他工具均留在原处。没有蓝图子包时跳过接收。
+
+确认来源可信后，在测试副本根目录运行以下只读检查。
 
 ```sh
-node AI-Blueprint-Software/ai-governance/cli.mjs reception verify
-node AI-Blueprint-Software/ai-governance/cli.mjs reception compare --root .
+node AI-Blueprint-Software-v1.2/ai-governance/cli.mjs reception verify
+node AI-Blueprint-Software-v1.2/ai-governance/cli.mjs reception compare --root .
 ```
 
 第一条核验交付文件，第二条展示差异。确认来源可信后，按包内 README 引导 AI 先列出拟调整范围，再决定是否采用。升级时工具会比较上次接收的基线、本地文件和新版本，先确认冲突及缺少的专业领域。详见[升级方法](ai-blueprint/project-upgrade.md)。
-
-![离线手册展示公共能力和专业配方如何组合成迁移包](docs/images/manual.png)
 
 ## 按目标查源码
 
@@ -73,6 +78,6 @@ node AI-Blueprint-Software/ai-governance/cli.mjs reception compare --root .
 node --test --test-isolation=none tools/blueprint-package/package.test.mjs tools/blueprint-package/reception.test.mjs tools/workflow-map/generate.test.mjs ai-governance/tests/document-usage.test.mjs ai-governance/tests/engines.test.mjs ai-governance/tests/framework.test.mjs
 ```
 
-单独运行[离线手册浏览器测试](tools/blueprint-package/manual.test.mjs)需要 `@playwright/test` 和 Chromium 或 Chrome。反馈问题时，请附上版本、可复现的最小虚构样例、预期及实际结果，先移除私有项目数据。
+反馈问题时，请附上版本、可复现的最小虚构样例、预期及实际结果，先移除私有项目数据。
 
 由 [DevilsSmile](https://github.com/DevilsSmile) 维护。代码和文档采用 [MIT 许可证](LICENSE)。

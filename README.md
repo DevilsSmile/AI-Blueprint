@@ -1,8 +1,10 @@
 # AI-Blueprint
 
-[简体中文](README.zh-CN.md) · [Download v1.1.0](https://github.com/DevilsSmile/AI-Blueprint/releases/tag/v1.1.0) · [MIT](LICENSE)
+[简体中文](README.zh-CN.md) · [Published releases](https://github.com/DevilsSmile/AI-Blueprint/releases) · [MIT](LICENSE)
 
-**Give the next AI session a project it can pick up.** AI-Blueprint helps you keep decisions, workflows and verification evidence in files that both people and coding agents can read. It includes a Chinese-language field guide, a workflow map generator and tools for comparing upgrades with local edits.
+**Give the next AI session a project it can pick up.** AI-Blueprint helps you keep decisions, workflows and verification evidence in files that both people and coding agents can read. It includes Chinese-language workflow diagrams, a workflow map generator and tools for comparing upgrades with local edits.
+
+**v1.2 source preview.** Ask your agent to read the [Mermaid decision diagram](ai-blueprint/adoption-check.mmd) and explain when missing evidence calls for further investigation and when a workflow needs a change. The agent can follow the `unknown` and `missing` connections without a viewer.
 
 For example, suppose a contributor changes the rule for approving a proof. Where is that rule recorded? Who gets the proof if review fails? Which checks have actually run? The sample below makes those handoffs visible. A new session can read the same evidence without access to the original chat.
 
@@ -10,7 +12,7 @@ For example, suppose a contributor changes the rule for approving a proof. Where
 
 ## Try it offline
 
-**Without installing anything**, download and extract the source archive. Open `ai-manual/index.html` in a browser with its `guide/` directory alongside it. Select **使用示例** for sample requests or **运作流程图** for interactive diagrams. The manual and workflow templates are in Simplified Chinese.
+Browse the [task index](ai-blueprint/README.md#按任务读源图) to find each workflow and its supporting text. For help, give your agent a concrete goal and ask what you can do with the available materials. Ask for an explanation only if you want to keep files unchanged.
 
 **With Node.js** (tested on 24), run these commands from the source checkout. No package installation or API key is needed.
 
@@ -35,23 +37,26 @@ The example describes a return to typesetting. The diagram only visualizes that 
 
 ## Bring it to a project
 
-Choose **one** [release asset](https://github.com/DevilsSmile/AI-Blueprint/releases/tag/v1.1.0). Both include an offline manual, inspection guides and a SHA-256 manifest.
+Choose **one** package from [published releases](https://github.com/DevilsSmile/AI-Blueprint/releases). The planned v1.2 archives below include inspection guides, Mermaid workflows, guidance for answering usage questions and a SHA-256 manifest.
 
 | Archive | Intended use |
 | --- | --- |
-| `AI-Blueprint-Common-v1.1.0.zip` | Start with a workflow from any field. |
-| `AI-Blueprint-Software-v1.1.0.zip` | Adds software requirements, design, development, review, testing and bug fixes. |
+| `AI-Blueprint-Common-v1.2.zip` | Start with a workflow from any field. |
+| `AI-Blueprint-Software-v1.2.zip` | Adds software requirements, design, development, review, testing and bug fixes. |
 
-Extract the archive and keep its folder name. Place that folder inside a **test copy** of your project. Read its README and review the proposed changes before adopting anything. For the software package, run the following from the target project root.
+Extract the archive. Find the folder containing `README.md`, `manifest.md` and `ai-governance/` together. Copy only that folder, under its original name, to the root of a **test copy** of your project.
+
+- **Standalone package.** The commands below use the software edition. For the common edition, substitute `AI-Blueprint-Common-v1.2`.
+- **AI-Works release.** Check the outer `README.md` and `release.json` first. If the release includes a blueprint, substitute `AI-Blueprint-Package`. Leave the outer folder, reference recipes and other tools in place. Skip reception if there is no blueprint package.
+
+After confirming that you trust the source, run these read-only checks from the test project root.
 
 ```sh
-node AI-Blueprint-Software/ai-governance/cli.mjs reception verify
-node AI-Blueprint-Software/ai-governance/cli.mjs reception compare --root .
+node AI-Blueprint-Software-v1.2/ai-governance/cli.mjs reception verify
+node AI-Blueprint-Software-v1.2/ai-governance/cli.mjs reception compare --root .
 ```
 
 These commands verify files and report differences without installing the package. On upgrades, the tool compares the previous baseline, local files and incoming version. Review conflicts and any missing domains before updating. See the [upgrade guide](ai-blueprint/project-upgrade.md).
-
-![The offline manual shows how a transferable package is assembled from shared methods and selected workflows.](docs/images/manual.png)
 
 ## Explore the source
 
@@ -73,6 +78,6 @@ Run the core tests with Node.js 24 from the source root.
 node --test --test-isolation=none tools/blueprint-package/package.test.mjs tools/blueprint-package/reception.test.mjs tools/workflow-map/generate.test.mjs ai-governance/tests/document-usage.test.mjs ai-governance/tests/engines.test.mjs ai-governance/tests/framework.test.mjs
 ```
 
-The separate [manual browser suite](tools/blueprint-package/manual.test.mjs) requires `@playwright/test` and Chromium or Chrome. When reporting an issue, include the version, a minimal fictional example, what you expected and what happened. Remove private project data first.
+When reporting an issue, include the version, a minimal fictional example, what you expected and what happened. Remove private project data first.
 
 Maintained by [DevilsSmile](https://github.com/DevilsSmile). Code and documentation are available under the [MIT License](LICENSE).

@@ -1,0 +1,32 @@
+%% 图集 AI-Blueprint
+%% 图名 专业配方如何落地
+%% 导航 专业配方如何落地 | book | select
+%% 正文 ../ai-cookbook/README.md
+flowchart TB
+  need["明确专业任务"] search@-->|查找依据| select["评估配方"]
+  select fit@-->|部分或全部适用| recipe["选取可用部分"]
+  select gap@-->|无合适配方| design["从实践设计"]
+  recipe reuse@-->|沿用决定| adapt["确认当地范围"]
+  design propose@-->|评估草案| adapt
+  adapt authorize@-->|获准采用| local["落实项目做法"]
+  local test@-->|真实试用| trial["用真实任务验证"]
+  trial revise@-->|出现差异| adapt
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% need | book | - | 从真实困难出发。 | 目标和材料 | 检索条件
+%% select | book | - | 核对来源与适用边界。 | 候选配方 | 适用判断
+%% recipe | book | - | 核实标准工具和责任人。 | 已有决定 | 可复用部分
+%% design | book | workflow.mmd | 保留证据不足的结论。 | 案例与缺口 | 候选步骤或检查项
+%% adapt | book | - | 区分采用与试用。 | 项目条件 | 取舍和限制
+%% local | book | - | 在当地维护。 | 正式授权 | 工作入口
+%% trial | book | daily.mmd | 观察实际差异。 | 任务输入 | 结果与例外
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 search | 初步目标已知 | 任务特征 | 能核对条件 | 无匹配时查案例 | ../ai-cookbook/README.md
+%% 连接 fit | 存在合适配方 | 适用条件 | 有可承接的步骤 | 不能满足处另作说明 | ../ai-cookbook/README.md
+%% 连接 gap | 仍需设计 | 专业资料与实践 | 能支持局部判断 | 证据不足时建议补证 | workflow-design.md
+%% 连接 reuse | 已辨明适用部分 | 配方依据 | 环境相符 | 只重查变化条件 | ../ai-cookbook/README.md
+%% 连接 propose | 有候选方案 | 支持范围 | 已说明未知项 | 不强求完整流程 | ../ai-cookbook/README.md
+%% 连接 authorize | 已决定接入 | 范围和授权 | 维护位置明确 | 仅咨询则停止 | project-adoption.md
+%% 连接 test | 有执行请求 | 输入与方法 | 条件具备 | 无实测保留未验证 | ../ai-cookbook/README.md
+%% 连接 revise | 结果不符 | 偏差及影响 | 能复核原决定 | 个别例外不推翻全部 | ../ai-cookbook/README.md

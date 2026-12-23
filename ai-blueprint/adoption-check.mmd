@@ -1,0 +1,22 @@
+%% 图集 AI-Blueprint
+%% 图名 现有资料够用吗
+%% 导航 适配判断 | target | assess
+%% 正文 project-adoption.md
+flowchart TB
+  task["选一项真实任务"] inspect@--> assess{"接手者能判断怎样交付吗？"}
+  assess enough@-->|能| reuse["说明如何沿用，到此结束"]
+  assess unknown@-->|证据不足| observe["指出下一次要核实的条件"]
+  assess missing@-->|确认存在缺口| suggest["说明影响，建议最小改动"]
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% task | book | - | 从实际交付进入，核对当前有效资料。 | 目标和已有入口 | 一次可以核对的交接
+%% assess | target | - | 核对输入、接收条件、验收与失败去向。 | 交接及其依据 | 够用、未知或缺失的判断
+%% reuse | book | - | 只做适配调查时可以零新增文件结束。 | 现有依据 | 可用入口与限制
+%% observe | ruler | - | 说明找过哪里、还缺哪项观察。 | 未决判断 | 可核实的问题
+%% suggest | stack | - | 优先补已有正文，实际修改另按授权。 | 已确认的缺口 | 受影响的工作与改进建议
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 inspect | 有具体任务 | 预期交付与已有方法 | 可定位接收者与结果 | 目标差异影响交付时先澄清 | project-adoption.md
+%% 连接 enough | 现有依据支持本次交付 | 可用步骤及限制 | 能说明如何验收与退回 | 条件改变时重查受影响的部分 | project-adoption.md
+%% 连接 unknown | 证据不足 | 已查范围与疑问 | 可说明下一次怎样核实 | 未查到时不推定缺失 | project-adoption.md
+%% 连接 missing | 必要条件确实缺失 | 受影响的交接 | 能说明不补的后果 | 仅缺目录名时先找承担相同职责的资料 | information-assets.md

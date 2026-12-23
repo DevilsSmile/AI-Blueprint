@@ -1,0 +1,40 @@
+%% 图集 AI-Blueprint
+%% 图名 首次接收与初始化
+%% 导航 首次接收与初始化 | book | survey
+%% 正文 initialization.md
+flowchart TB
+  package["核验独立迁移包"] inspect@-->|核验通过| survey["调查项目现状"]
+  survey clarify@-->|关键未知| guide["补齐必要信息"]
+  survey ready@-->|已有做法| structure["核对资料归属"]
+  guide fill@-->|缺少流程| design["按需设计工作流"]
+  guide reuse@-->|沿用原有| structure
+  design place@-->|确定归属| structure
+  structure scope@-->|提出方案| methods["确认建设范围"]
+  methods apply@-->|获准写入| adopt["接入正式位置"]
+  adopt test@-->|接手检查| verify["检查独立接手"]
+  verify retry@-->|接手失败| adopt
+  verify finish@-->|条件满足| complete["汇报与退出"]
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% package | book | - | 独立包直接核验。统一发行时从 release.json 定位蓝图子包，按子包 manifest.md 核验。 | 本批交付物 | 蓝图接收范围
+%% survey | book | - | 也可直接从已有项目开始。 | 入口和工作材料 | 已有方法与缺口
+%% guide | book | - | 继承已有答案。 | 关键未知项 | 可开展范围
+%% design | book | workflow.mmd | 只补确有影响的环节。 | 交接缺口 | 拟采用步骤
+%% structure | book | documents.mmd | 保护用户扩展。 | 现有目录 | 正式落点
+%% methods | book | - | 分开确认写入和清理。 | 范围与影响 | 本次授权
+%% adopt | book | - | 按范围分批建设。 | 确认方案 | 可用入口
+%% verify | book | - | 脱离临时包复核。 | 接手任务 | 验证与剩余差异
+%% complete | book | - | 说明可用能力和限制。 | 接收证据 | 结果及恢复方式
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 inspect | 确有迁移包 | 蓝图清单和领域 | 来源、身份与内容相符 | 仅有配方参考或工具时不接收，混放或缺件时保留现场 | package-reception.md
+%% 连接 clarify | 缺口影响交付 | 已查依据和选项 | 用户可判断代价 | 不阻断已明确部分 | initialization.md
+%% 连接 ready | 现有方法适用 | 可用步骤和依据 | 交接条件明确 | 有缺口则按需设计 | project-adoption.md
+%% 连接 fill | 需要补充方法 | 目标和限制 | 能识别交付 | 缺证据标待核实 | workflow-design.md
+%% 连接 reuse | 关键问题已解决 | 既有方法 | 范围适用 | 不重复建档 | initialization.md
+%% 连接 place | 已有方案 | 步骤与依据 | 能定位维护者 | 不明时先调查 | information-assets.md
+%% 连接 scope | 存在实际建设需要 | 变化与影响 | 已区分当地内容 | 调查足够时可结束 | project-adoption.md
+%% 连接 apply | 用户允许实施 | 目标路径及范围 | 现场未变 | 未授权项留待后续 | initialization.md
+%% 连接 test | 本批已落实 | 正式入口 | 能试走任务 | 没有真实输入标明未试用 | initialization.md
+%% 连接 retry | 有必要缺口 | 断点与原因 | 修正仍在授权内 | 超出范围先报告 | initialization.md
+%% 连接 finish | 已能独立接续 | 基线与剩余差异 | 有包时只核对目标项目内的蓝图临时副本 | 未获准则保留，不清理外层目录及其他成员 | package-reception.md

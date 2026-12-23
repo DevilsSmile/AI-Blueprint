@@ -1,0 +1,48 @@
+%% 图集 AI-Blueprint
+%% 图名 蓝图升级与冲突处理
+%% 导航 蓝图升级与冲突处理 | book | diff
+%% 正文 project-upgrade.md
+flowchart TB
+  old["查当前接收基线"] prior@-->|旧版| diff["比对领域与变化"]
+  new["核验本次新包"] incoming@-->|新版| diff
+  local["保护当地资料"] actual@-->|当地| diff
+  diff missing@-->|缺少领域| hold["保留现场"]
+  diff compare@-->|领域齐全| check["评估关键冲突"]
+  check block@-->|重大冲突| hold
+  hold retry@-->|补齐条件| diff
+  check authorize@-->|可以切换| switch["按授权切换"]
+  switch retire@-->|核对退出项| review["检查旧正式文件"]
+  review remain@-->|仍有残留| hold
+  review verify@-->|复核通过| baseline["核验并保存基线"]
+  switch defer@-->|仍有普通差异| todo["接续剩余差异"]
+  baseline finish@-->|核对退出| ready["核实临时包退出"]
+  todo resume@-->|有待办时| ready
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% old | book | - | 只保存当前指纹。 | 已有接收记录 | 旧版依据
+%% new | book | - | 独立放置并核实身份。 | 新版清单 | 交付范围
+%% local | book | documents.mmd | 核实现行入口和独有改动。 | 当地内容 | 正式文件现状
+%% diff | book | - | 先查专业领域再比较指纹。 | 三方依据 | 差异分类
+%% check | book | - | 核实改名撤销和依赖。 | 差异及使用者 | 可切换范围
+%% hold | book | - | 未满足条件不切换。 | 阻断原因 | 恢复条件
+%% switch | book | - | 保护当地知识。 | 处置方案 | 正式入口
+%% review | book | - | 保护旧手册中的当地修改，核实入口后按授权移出旧文件。 | 正式目录与旧指纹 | 退出项核验结果
+%% baseline | book | - | 验证通过才更新指纹。 | 实收内容 | 当前基线
+%% todo | book | - | 仅限不阻断接手的差异。 | 普通未决项 | 当地待办
+%% ready | book | - | 核对清理条件。 | 正式入口与基线 | 交付和清理结果
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 prior | 有历史记录 | 当前基线 | 可核实原范围 | 无基线时核对当地依据 | project-upgrade.md
+%% 连接 incoming | 包已核验 | 新文件与领域 | 身份明确 | 混放则保留 | package-reception.md
+%% 连接 actual | 已查现状 | 当地文件及采用记录 | 变更可识别 | 读取失败单列 | project-upgrade.md
+%% 连接 missing | 已收领域未包含 | 缺失清单 | 需重新取得完整包 | 不用公共包覆盖 | project-upgrade.md
+%% 连接 compare | 已确认覆盖范围 | 指纹差异 | 能核实改动归属 | 指纹不能还原原文 | project-upgrade.md
+%% 连接 block | 有丢失或中断风险 | 影响与证据 | 尚不能安全切换 | 不降级为普通待办 | project-upgrade.md
+%% 连接 retry | 已补证或换包 | 新依据 | 可重新核对 | 未解决继续保留 | project-upgrade.md
+%% 连接 authorize | 必要冲突已解决 | 授权和处置范围 | 现场未变 | 发现并行修改重查 | project-upgrade.md
+%% 连接 retire | 已按授权切换 | 旧正式文件及其使用者 | 当地知识有正式去向 | 无处置授权保留现场 | project-upgrade.md
+%% 连接 remain | 旧手册仍有文件 | 未处理项 | 停止更新基线 | 不能豁免或擅自删除 | project-upgrade.md
+%% 连接 verify | 正式入口已验证 | 实收指纹 | 旧手册无文件残留且检查通过 | 核验失败保留旧基线 | project-upgrade.md
+%% 连接 defer | 允许分批接续 | 影响与依据 | 能从正式资料继续 | 重大冲突停止 | project-upgrade.md
+%% 连接 finish | 已有当前基线 | 核验结果 | 剩余差异已有去向 | 未获清理授权保留临时包 | package-reception.md
+%% 连接 resume | 已落实接续 | 责任和恢复条件 | 基线已核实 | 缺依据不清理 | package-reception.md

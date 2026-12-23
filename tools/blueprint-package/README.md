@@ -21,6 +21,8 @@
 
 “蓝图迁移”只在原始蓝图发行端使用。由 AI 说明选择和输出位置，[脚本](cli.mjs)按清单生成并校验文件。无需安装第三方依赖。在原始项目根目录运行 Node.js，直接读取当前工作区，包括尚未提交的内容。
 
+以下命令直接生成独立蓝图迁移包。AI-Works 统一发行时复用本工具的组装与核验方法，将完整迁移包放入 `AI-Blueprint-Package/`，另在外层记录 `release.json`。两种方式都按[蓝图包内清单](../../ai-blueprint/package-reception.md#2-交付结构与核验)接收。单独交付配方参考资料时不生成迁移清单。
+
 1. 执行 `node tools/blueprint-package/cli.mjs list`，说明[公共能力](config/common.json)和可选专业领域。用户只选领域，推荐单一专业领域，升级包必须包含项目全部已收领域。未说明时先等选择，已说明的直接沿用。不逐条询问指令，不执行来源项目工作流。
 2. 按本批选择和独立输出目录运行 `plan`，只读展示版本、迁移身份、领域、实际文件范围、数量及输出位置，保留完整清单与 `snapshot`。输出目录用新目录或空目录，父目录须存在，建议放在项目外。目录名使用文字、数字、短横线或下划线，如 `AI-Blueprint-Package`。
 3. 在已有明确授权内对同一路径、同一选择执行 `build`，传入预览指纹。未授权的范围先确认。脚本重算预览，只创建新文件，最后写入交付清单，再从磁盘读回核验。失败时说明原因并保留现场，不覆盖、拼接或自动删除旧批次。
@@ -28,12 +30,9 @@
 
 ### 维护范围
 
-维护手册时先按[产品手册 HTML 输出规范](manual-spec.md)区分内容扩展和改版。规范与浏览器测试只留在发行端。
+蓝图、领域配方、治理说明与巡检目录可以随正文交付 UTF-8 `.mmd`。按[源图约定](../../ai-blueprint/workflow-design.md#33-用-mermaid-保存工作流)从 Markdown 引用。预览和读回核对独立源图中 `%% 正文`、节点第三栏的子图及连接末栏的正文路径。可用顿号列出多份正文，`#` 锚点会核对，`§` 后的章节说明仅供阅读。公共图只引用公共资料，专业图可另引本领域资料。巡检配图不单列为巡检任务。
 
-预览和构建时，[手册工具](manual.mjs)压缩交付副本中的 `manual.css` 和 `diagram.css`。直接维护源样式，无需手动压缩。
-
-- [离线手册](../../ai-manual/index.html)的使用指南和常见问题由 Markdown 生成。修改正文后运行 `node tools/blueprint-package/manual.mjs` 更新 `guide/pages.js`，一起提交。支持二级章节、三级问题、单行段落、列表、引用、表格和手册内部链接。预览会比对源文和离线内容，遇到差异时不写入。
-- [公共示例](../../ai-manual/guide/examples/general.js)随包提供。专业示例用 `guide/examples/<id>.js`，在领域配置的 `include` 和 `required` 登记，并在手册入口的公共示例之后、`library.js` 之前加载。数据为 JSON 数组，`id` 跨组唯一，`path` 指向目录节点，`command` 仅填正式指令。未选领域的脚本和加载引用一起排除。
+上述检查只处理声明的文件依赖。另用支持连接 ID 的查看器核对显示，沿正常和异常分支对照正文。独立查看器、当地源图和运行数据不随包分发。
 
 - 发行范围按[交付规则](../../ai-blueprint/package-reception.md#2-交付结构与核验)和[设计决定](../../ai-blueprint/decisions/project-adoption.md#d-017-标准迁移包的交付边界)维护。打包工具、本目录配置、项目资料、专用巡检和运行状态均留在来源项目。[全景图工具](../workflow-map/README.md)随公共包交付，不带当地数据和成品。
 - 增加领域时，参照[软件工程](config/domains/software-engineering.json)增加 `config/domains/<id>.json`。文件名与 `id` 一致，填写名称和说明。`include` 列明 `ai-cookbook/<id>/` 和适用的 `ai-governance/tasks/professional-<id>/`，目录以斜杠结尾，递归收录。用 `required` 标出不可缺少的文件。领域不能依赖未选择的其他领域。
@@ -41,7 +40,7 @@
 
 ## 检查
 
-手册显示、交互或发行验收按[离线浏览器检查](manual-spec.md#检查)执行。以下打包检查只核对文件、数据和交付关系。
+核对通用源图、对话引导和两种交付范围。用旧版基线核实手册退出，确认当地修改不会被自动删除。历史发行包用对应版本的发行工具复核。
 
 - 预览后内容变化时重新预览，核对差异与原授权。发现引用缺失或任务标识冲突时修正来源或配置。对现有包运行 `verify` 只读复核，核验失败的包不交付。
 - 调整工具或领域后，运行 `node --test --test-isolation=none tools/blueprint-package/package.test.mjs tools/blueprint-package/reception.test.mjs`。在隔离目录检查纯公共包和含所选领域的包，核对菜单、身份、依赖、项目资料排除及配套工具能否独立运行。

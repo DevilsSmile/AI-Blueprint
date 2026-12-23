@@ -1,0 +1,32 @@
+%% 图集 AI-Blueprint
+%% 图名 关键决定怎样进入规范
+%% 导航 关键决定怎样进入规范 | book | problem
+%% 正文 decision-evolution.md
+flowchart TB
+  problem["识别重要取舍"] confirm@-->|已决定| record["保留已确认决定"]
+  problem defer@-->|未决定| todo["保留未决事项"]
+  todo reopen@-->|条件恢复| problem
+  record observe@-->|实践中| practice["观察实践"]
+  practice inspect@-->|用户发起| check["决策吸收巡检"]
+  check wait@-->|继续观察| practice
+  check absorb@-->|确认吸收| standard["更新正式规范"]
+  standard archive@-->|完成承接| exit["复核历史记录"]
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% problem | book | - | 判断是否影响后续工作。 | 反复出现的问题 | 决策事项
+%% record | book | - | 区分用户裁决与推断。 | 取舍理由 | 决定与范围
+%% todo | book | - | 写明缺口和恢复条件。 | 尚未裁决的问题 | 待决项
+%% practice | book | - | 比较实际结果与反例。 | 已有决定 | 实践证据
+%% check | book | - | 按用户请求比较现行规则。 | 决定与证据 | 吸收建议
+%% standard | book | - | 同步受影响的入口。 | 授权及取舍 | 有效正文
+%% exit | book | - | 保留仍有用的转折与理由。 | 已承接内容 | 记录处置结果
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 confirm | 取舍已确认 | 决定和依据 | 影响后续工作 | 推测不写作裁决 | decision-evolution.md
+%% 连接 defer | 有实质缺口 | 未决原因 | 明确后续条件 | 不提前修改规范 | decision-evolution.md
+%% 连接 reopen | 有新证据 | 原有选项 | 足以重新判断 | 仍不清楚就继续等待 | decision-evolution.md
+%% 连接 observe | 已有实际应用 | 适用范围 | 可追踪结果 | 缺实践保留未验证 | decision-evolution.md
+%% 连接 inspect | 用户要求巡检 | 实例与反例 | 能查原始决定 | 只读报告缺口 | decision-evolution.md
+%% 连接 wait | 证据不足 | 需复核的场景 | 可收集反馈 | 不自动启动任务 | decision-evolution.md
+%% 连接 absorb | 已授权更新 | 可复用规则 | 正文归属明确 | 冲突先裁决 | decision-evolution.md
+%% 连接 archive | 入口已复核 | 承接位置 | 无独有信息丢失 | 未授权不清理 | decision-evolution.md

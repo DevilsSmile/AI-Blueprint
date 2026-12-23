@@ -1,0 +1,37 @@
+%% 图集 AI-Blueprint
+%% 图名 从目标到持续改进
+%% 导航 从目标到持续改进 | book | goal
+%% 正文 project-adoption.md
+flowchart TB
+  goal["确认工作目标"] begin@-->|建设或接收| start["接收或恢复"]
+  start survey@-->|核实现状| assess["核实是否够用"]
+  assess reuse@-->|够用且获准| work["开展实际工作"]
+  assess gap@-->|缺少步骤| design["设计或补齐流程"]
+  design record@-->|需要留存| assets["整理知识依据"]
+  design apply@-->|确认采用| adopt["按授权落实"]
+  assets link@-->|核对入口| adopt
+  adopt use@-->|实践| work
+  work review@-->|影响后续| learn["评估实践反馈"]
+  learn revise@-->|调整流程| design
+
+%% 节点 ID | 图案 | 子图 | 说明 | 输入 | 交付
+%% goal | book | - | 区分建设和执行。 | 使用者意图 | 交付边界
+%% start | book | initialization.mmd | 接手现有工作或接收新包。 | 入口与已有决定 | 当前状态
+%% assess | book | adoption-check.mmd | 用一次交接核验依据。 | 目标与现状 | 适配结论
+%% design | book | workflow.mmd | 只处理必要缺口。 | 缺口和约束 | 候选做法
+%% assets | book | documents.mmd | 复用已有正文和图纸。 | 有效知识 | 维护位置
+%% adopt | book | - | 核实可接手性。 | 采用范围 | 有效入口
+%% work | book | daily.mmd | 只执行本次请求。 | 真实输入 | 结果与限制
+%% learn | book | decision.mmd | 区分一次偏差和长期取舍。 | 实际证据 | 改进建议
+
+%% 连接 ID | 触发条件 | 交接内容 | 接收条件 | 异常处理 | 关联正文
+%% 连接 begin | 任务需接手 | 目标与已有入口 | 能界定调查范围 | 单次工作可直接查当地方法 | initialization.md
+%% 连接 survey | 已恢复上下文 | 当前方法 | 有真实任务可查 | 暂缺证据就说明观察点 | project-adoption.md
+%% 连接 reuse | 现有方法适用 | 既有步骤 | 已获任务授权 | 仅调查时结束 | project-adoption.md
+%% 连接 gap | 必要交接缺失 | 缺口及后果 | 已明确服务对象 | 未知不推定缺失 | workflow-design.md
+%% 连接 record | 存在持续知识 | 判断与依据 | 归属清楚 | 已有同义正文则复用 | information-assets.md
+%% 连接 apply | 已选做法 | 采用边界 | 有写入授权 | 只设计则交付草案 | project-adoption.md
+%% 连接 link | 已整理依据 | 正文与引用 | 可从入口定位 | 断点先修复 | project-adoption.md
+%% 连接 use | 获准执行 | 采用范围 | 输入具备 | 未试用时如实标明 | project-adoption.md
+%% 连接 review | 发现可重复问题 | 事实与反例 | 可以说明影响 | 一次例外留在任务内 | decision-evolution.md
+%% 连接 revise | 已确认改进方向 | 受影响环节 | 有重新设计需求 | 未决定则继续观察 | decision-evolution.md

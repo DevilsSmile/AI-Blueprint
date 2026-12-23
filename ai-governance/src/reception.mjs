@@ -13,7 +13,7 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const digest = value => hash(JSON.stringify(value));
 const validHash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
 const key = path => path.normalize('NFC').toLowerCase();
-const required = [blueprint, 'ai-manual/index.html', 'ai-cookbook/README.md',
+const required = [blueprint, 'ai-cookbook/README.md',
   'ai-governance/tasks/README.md', 'ai-governance/cli.mjs', 'tools/workflow-map/generate.mjs'];
 
 function ensure(ok, message) {
@@ -107,7 +107,8 @@ export function readDelivery(location) {
   const expected = new Set(['manifest.md']);
   for (const {path, sha256, owner} of record.files) {
     if (path !== 'README.md') official(path);
-    const domain = path.match(/^ai-cookbook\/([^/]+)\/|^ai-governance\/tasks\/professional-([^/]+)\/|^ai-manual\/guide\/examples\/(?!general\.js$)([^/]+)\.js$/);
+    ensure(!path.startsWith('ai-manual/'), '新版交付不包含旧版手册 ' + path);
+    const domain = path.match(/^ai-cookbook\/([^/]+)\/|^ai-governance\/tasks\/professional-([^/]+)\//);
     const id = domain?.slice(1).find(Boolean);
     const generated = ['README.md', 'ai-governance/tasks/README.md'].includes(path);
     ensure(id ? ids.includes(id) && owner === id : owner === (generated ? 'generated' : 'common'),
@@ -298,7 +299,7 @@ export function reception(args) {
     }
     return report;
   }
-  // 通用蓝图和手册必须与发行内容完全一致。当地导航、工具等差异须逐项明确。
+  // 旧版手册可以出现在历史基线和当地现场。旧条目未经处置时阻止换版，工具不删除文件。
   const core = p => /^(ai-blueprint|ai-manual)\//.test(p);
   for (const p of adapted) ensure(rows.some(r => r.path === p && !core(p) && r.b && r.c && r.b !== r.c),
     '无法豁免此文件 ' + p);
