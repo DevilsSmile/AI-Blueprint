@@ -26,7 +26,7 @@
 | 文档创建、维护与退出 | [治理规则](docs/rules.md) | 判断文档职责、唯一正文、实际证据与退出条件 |
 | 执行巡检 | [任务清单](tasks/README.md)、[公共方法](docs/inspection.md) | AI按所选配置阅读和判断；展示清单不执行任务 |
 | 观察文档使用 | [使用统计](docs/document-usage.md) | usage登记读取、只读汇总；周期结算仅在明确指令下执行 |
-| 检查当前文档结构 | [操作说明](docs/operations.md#只读统计与覆盖) | graph／inspect检查声明、引用、锚点和关系，不证明内容已审 |
+| 检查当前文档结构 | [操作说明](docs/operations.md#只读统计与覆盖) | graph／inspect 核对声明、链接及[摘录规则的来源与落点](docs/operations.md#核对摘录规则的来源与落点)，具体含义需另行核对 |
 | 接收蓝图 | [接收命令](docs/operations.md#接收命令) | 从可信交付包核验、比较、检查同步并按授权更新当前指纹，无需当地治理配置 |
 | 接入工具 | [配置与接入](docs/operations.md#配置与接入) | 按目标项目事实准备正式配置，再用status校验；工具不创建配置 |
 

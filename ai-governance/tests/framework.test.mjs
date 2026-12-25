@@ -8,6 +8,8 @@ import { discover } from '../src/discovery.mjs';
 import { buildGraph } from '../src/graph.mjs';
 import { declaration, references } from '../src/markdown.mjs';
 import { hashText } from '../src/filesystem.mjs';
+import { withExecution } from '../src/context.mjs';
+import { inspect } from '../src/inspect-documents.mjs';
 import { main } from '../cli.mjs';
 import { makeConfig } from './config-fixture.mjs';
 
@@ -49,6 +51,78 @@ async function quiet(task) {
 const metadata = upstream => ({ schemaVersion: 1, nature: '规范与方法', layer: '项目工作流', topics: ['样本'], responsibility: '样本职责', scope: '样本范围', upstream,
   owner: { role: '维护者', policy: 'docs/root.md' }, lifecycle: { state: '维护中', policy: 'docs/root.md' }, adoption: { status: '候选', scope: '隔离试用', evidence: [] } });
 const declared = (title, value, tail = '') => `# ${title}\n\n<!-- document-metadata -->\n\`\`\`json\n${JSON.stringify(value)}\n\`\`\`\n<!-- /document-metadata -->\n\n${tail}`;
+
+test('派生知识只接受明确的本地出处和落点，历史声明及隐藏声明兼容', () => {
+  const source = 'docs/task.md';
+  const base = metadata([{ path: 'docs/root.md', relation: '执行' }]);
+  const item = { source: 'docs/rules.md#尺寸', target: '实施', scope: '间距与例外' };
+  const parse = knowledgeSources => declaration(declared('执行', { ...base, knowledgeSources }), source);
+  assert.equal(parse(undefined).status, 'valid');
+  for (const invalid of [null, {}, [], [null], [item, item], [{ ...item, scope: ' ' }], [{ ...item, target: '#实施' }],
+    ...['docs/rules.md', 'docs/rules.md#', 'docs/task.md#尺寸', '../other.md#x', '/tmp/x.md#x', 'https://x.md#y',
+      'docs/%2e%2e/rules.md#x', 'docs/rules.md#x#y', 'docs/rules.json#x'].map(s => [{ ...item, source: s }])]) {
+    assert.equal(parse(invalid).status, 'invalid', JSON.stringify(invalid));
+  }
+  const doc = declared('执行', { ...base, knowledgeSources: [item] }, '## 实施')
+    .replace('document-metadata -->', 'document-metadata').replace('<!-- /document-metadata', '/document-metadata');
+  const result = references(doc, declaration(doc, source), 2);
+  assert.equal(result.truncated, true);
+  assert.equal(result.refs[1].consumerAnchorStatus, 'present');
+  assert.equal(result.refs[1].kind, 'knowledge-source');
+});
+
+test('知识关系双端定位、反向消费者及未读边界独立于职责链和语义判断', async t => {
+  const f = await fixture(t);
+  await f.put(configPath, JSON.stringify(makeConfig(f.root, { scope: { include: ['docs/**/*.md'], exclude: [] } })));
+  const item = { source: 'docs/rules.md#尺寸', target: '实施', scope: '间距与例外' };
+  const task = body => declared('开发', { ...metadata([{ path: 'docs/root.md', relation: '执行' }]), knowledgeSources: [item] }, body);
+  await f.put('docs/root.md', '# 入口');
+  await f.put('docs/task.md', task('## 实施\n间距为 4'));
+  const check = (options = { discover: true }) => withExecution(f.root, () => inspect(f.root, options));
+  assert((await check()).findings.some(x => x.code === 'reference-unavailable' && x.anchor === '尺寸'));
+  await f.put('docs/rules.md', '# 规范\n## 尺寸\n间距为 4');
+  const partial = await check({ paths: ['docs/task.md'] });
+  assert.deepEqual(partial.uncheckedKnowledgeSources, [{ path: 'docs/task.md', anchor: '实施', source: item.source }]);
+  assert.deepEqual(partial.scope.checked, ['docs/task.md']);
+  const full = await check();
+  assert.deepEqual(full.findings, []);
+  assert.deepEqual(full.uncheckedKnowledgeSources, []);
+  const incoming = full.relations.filter(r => r.target === 'docs/rules.md');
+  assert.deepEqual(incoming.map(r => [r.kind, r.source, r.consumerAnchor, r.scope, r.anchorStatus]),
+    [['knowledge-source', 'docs/task.md', '实施', item.scope, 'present']]);
+  assert.equal(full.referencesByTarget.find(r => r.path === 'docs/rules.md').sourceCount, 1);
+  await f.put('docs/rules.md', '# 规范\n## 尺寸\n改为 8\n## 新要求');
+  const changed = await check();
+  assert.notEqual(changed.inputFingerprint, full.inputFingerprint);
+  assert.deepEqual(changed.findings, []);
+  assert.equal(changed.coverage.semanticReviewPerformed, false);
+  await f.put('docs/rules.md', '# 规范\n## 已改名');
+  await f.put('docs/task.md', task('```md\n## 实施\n```'));
+  const broken = await check();
+  assert(broken.findings.some(x => x.code === 'knowledge-target-unavailable' && x.anchor === '实施'));
+  assert(broken.findings.some(x => x.code === 'reference-unavailable' && x.anchor === '尺寸'));
+});
+
+test('inspect 双路径只读核对规则，来源不能替代职责上游', async t => {
+  const f = await fixture(t);
+  await f.put(configPath, JSON.stringify(makeConfig(f.root, { bindings: { blueprintRoots: ['docs/rules.md'] } })));
+  await f.put('docs/root.md', '# 入口');
+  await f.put('docs/rules.md', '# 规范\n## 尺寸');
+  await f.put('docs/task.md', declared('开发', {
+    ...metadata([{ path: 'docs/root.md', relation: '执行' }]),
+    knowledgeSources: [{ source: 'docs/rules.md#尺寸', target: '实施', scope: '间距与例外' }],
+  }, '## 实施'));
+  const before = await snapshot(f.root);
+  const result = await quiet(() => main(['inspect', '--root', f.root, '--path', 'docs/task.md', '--path', 'docs/rules.md']));
+  assert.equal(result.code, 0);
+  const report = JSON.parse(result.lines[0]);
+  assert.deepEqual(report.uncheckedKnowledgeSources, []);
+  assert.equal(report.relations.find(r => r.kind === 'knowledge-source').anchorStatus, 'present');
+  assert.equal(report.documents.find(d => d.path === 'docs/task.md').upward, 'unknown-coverage');
+  const full = await withExecution(f.root, () => inspect(f.root, { discover: true }));
+  assert.equal(full.documents.find(d => d.path === 'docs/task.md').upward, 'no-declared-route-in-scope');
+  assert.deepEqual(await snapshot(f.root), before);
+});
 
 test('读取正式配置只校验和返回原身份，不创建、覆盖或修复文件', async t => {
   const f = await fixture(t); const before = await snapshot(f.root);

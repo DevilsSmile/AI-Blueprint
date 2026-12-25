@@ -37,6 +37,29 @@ export function declaration(content, source, { blueprintRoots = ['ai-blueprint/R
   require(value.subtype === undefined || text(value.subtype), 'subtype');
   require(Array.isArray(value.upstream) && value.upstream.every(item => object(item) && text(item.path) && text(item.relation))
     && (value.upstream.length > 0 || blueprintRoots.includes(source)), 'upstream');
+  // 派生关系只表达出处，不改变职责上游。来源和本地段均使用原始 Markdown 锚点。
+  if (value.knowledgeSources !== undefined) {
+    const items = value.knowledgeSources;
+    require(Array.isArray(items) && items.length > 0, 'knowledgeSources');
+    if (Array.isArray(items)) {
+      const seen = new Set();
+      for (const [i, item] of items.entries()) {
+        const key = 'knowledgeSources[' + i + ']';
+        if (!object(item)) { errors.push(key); continue; }
+        const [file, anchor, ...extra] = text(item.source) ? item.source.split('#') : [];
+        const validFile = file?.endsWith('.md') && !/[\\:?%\x00-\x1f]/.test(file)
+          && file.split('/').every(part => part.trim() === part && !['', '.', '..'].includes(part));
+        require(validFile && file !== source && text(anchor) && !/[\s%?]/.test(anchor) && !extra.length, key + '.source');
+        require(text(item.target) && !/[\s#]/.test(item.target), key + '.target');
+        require(text(item.scope), key + '.scope');
+        if (text(item.source) && text(item.target)) {
+          const pair = JSON.stringify([item.source, item.target]);
+          require(!seen.has(pair), key + ' 重复来源和落点');
+          seen.add(pair);
+        }
+      }
+    }
+  }
   require(object(value.owner) && text(value.owner.role) && text(value.owner.policy), 'owner');
   require(object(value.lifecycle) && lives.includes(value.lifecycle.state) && text(value.lifecycle.policy), 'lifecycle');
   require(object(value.adoption) && adoptions.includes(value.adoption.status) && text(value.adoption.scope)
@@ -71,6 +94,14 @@ export function references(content, metadata, limit) {
   if (metadata.status === 'valid') {
     const d = metadata.value;
     for (const item of d.upstream) add({ kind: 'upstream', raw: item.path, line: null, relation: item.relation, rootRelative: true });
+    if (d.knowledgeSources) {
+      const headings = headingIds(normalized);
+      for (const item of d.knowledgeSources) {
+        const consumerAnchorStatus = headings.ids.has(item.target) ? 'present' : headings.complete ? 'missing' : 'not-checked';
+        add({ kind: 'knowledge-source', raw: item.source, line: null, rootRelative: true,
+          consumerAnchor: item.target, consumerAnchorStatus, scope: item.scope });
+      }
+    }
     for (const [kind, raw] of [['owner-policy', d.owner.policy], ['lifecycle-policy', d.lifecycle.policy], ...d.adoption.evidence.map(p => ['adoption-evidence', p])]) {
       add({ kind, raw, line: null, rootRelative: true });
     }

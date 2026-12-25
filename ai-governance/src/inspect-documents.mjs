@@ -21,7 +21,12 @@ export async function inspect(root, options = {}) {
   const findings = [
     ...graph.documents.filter(d => d.actual.status !== 'present').map(d => ({ code: 'body-unavailable', path: d.path, status: d.actual.status })),
     ...graph.documents.filter(d => ['invalid', 'unsupported'].includes(d.declaration.status)).map(d => ({ code: 'declaration-invalid', path: d.path })),
-    ...graph.relations.filter(r => ['missing', 'unsafe', 'error', 'unresolved'].includes(r.status) || r.anchorStatus === 'missing').map(r => ({ code: 'reference-unavailable', path: r.source, target: r.target })),
+    ...graph.relations.filter(r => r.kind === 'knowledge-source' && r.consumerAnchorStatus !== 'present')
+      .map(r => ({ code: 'knowledge-target-unavailable', path: r.source, anchor: r.consumerAnchor, status: r.consumerAnchorStatus })),
+    ...graph.relations.filter(r => r.kind === 'knowledge-source' && !['present', 'missing', 'unsafe', 'error', 'unresolved'].includes(r.status))
+      .map(r => ({ code: 'knowledge-source-unavailable', path: r.source, target: r.raw, status: r.status })),
+    ...graph.relations.filter(r => ['missing', 'unsafe', 'error', 'unresolved'].includes(r.status) || r.anchorStatus === 'missing').map(r => ({ code: 'reference-unavailable', path: r.source, target: r.target,
+      ...(r.kind === 'knowledge-source' ? { anchor: r.anchor, consumerAnchor: r.consumerAnchor } : {}) })),
   ];
   return { schemaVersion: 1, protocol: 5, mode: 'read-only', inputFingerprint: graph.fingerprint,
     scope: { requested: graph.documents.map(d => d.path), checked: graph.documents.filter(d => d.actual.status === 'present').map(d => d.path),
@@ -29,6 +34,10 @@ export async function inspect(root, options = {}) {
       usage: { bodyFiles: graph.coverage.bodyFiles, bodyBytes: graph.coverage.bodyBytes }, discovery: graph.coverage.discovery,
       fullCollectionChecked: !!options.discover && graph.coverage.complete, limited: !graph.coverage.complete },
     summary: { status: findings.length || !graph.coverage.complete ? 'attention' : 'no-findings-in-scope', documents: graph.documents.length },
+    // 显式路径检查不递归打开来源，单列尚未完成两端定位的关系。
+    uncheckedKnowledgeSources: graph.relations.filter(r => r.kind === 'knowledge-source'
+      && r.status === 'present' && r.anchorStatus === 'not-checked')
+      .map(r => ({ path: r.source, anchor: r.consumerAnchor, source: r.raw })),
     coverage: graph.coverage, documents: graph.documents, relations: graph.relations, referencesByTarget: graph.referencesByTarget, cycles: graph.cycles,
     findings, boundaries: graph.limitations };
 }

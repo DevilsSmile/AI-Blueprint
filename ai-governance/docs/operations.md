@@ -96,6 +96,32 @@ inspect 的 --path 可重复；--candidate 只标记待核查路径，不代表�
 
 inspect 报告 protocol 5：scope 给出实际读取、未覆盖、预算和发现情况；documents 给出当前状态、完整 SHA-256、字节和声明；relations、referencesByTarget、cycles 给出链接／声明关系、入链统计和循环；findings 给出文件、声明及引用异常。coverage 明确本轮覆盖及语义未审状态。原 --facts、--review-dependencies 与历史治理事件输出已退出，不以空历史数据冒称完成审查。
 
+#### 核对摘录规则的来源与落点
+
+假设 `docs/task.md` 的「实施」一节摘取了 `docs/rules.md` 中「尺寸」一节的规则。在执行文档的[顶部声明](rules.md#33-执行正文的派生知识)中加入下面的字段，保留其他必填字段。
+
+```json
+{
+  "knowledgeSources": [
+    { "source": "docs/rules.md#尺寸", "target": "实施", "scope": "间距与例外" }
+  ]
+}
+```
+
+在已配置检查范围的项目中，显式选中这两篇文档。
+
+```sh
+node ai-governance/cli.mjs inspect --path docs/task.md --path docs/rules.md
+```
+
+在 `relations` 中查看 `kind=knowledge-source`。这里的 `source` 是执行文档，`target` 是原文文件。执行位置看 `consumerAnchorStatus`，原文章节看 `anchorStatus`。按原文文件和章节筛选这些关系，可以找到检查范围内已登记的引用者。这类关系计入入链统计，职责上游仍由 `upstream` 决定。
+
+- 声明格式有误、执行位置无法定位、来源缺失或原文章节已确认不存在时，查看 `findings`。
+- 原文存在但未读取，或标题语法无法判定时，查看 `uncheckedKnowledgeSources`。只检查执行文档不会递归读取原文，即使退出码为 0 也可能需要补查。
+- 读取或解析达到限额时，查看 `coverage`。尚未解析的关系不会出现在待核对列表中。
+
+两端标题不变时，间距从 4 改到 8 仍可能造成差异。按[双向核对方法](../tasks/general/document-content-compliance.md#派生知识的双向核对)复查数值、条件、例外和未登记的执行步骤。工具不会自动判定语义一致或修改正文。
+
 工具输出 stdout，不创建报告、生成索引、缓存或审核事件。不跟随符号链接，不递归加载引用目标，不读取业务代码或历史事件库。运行数据不作为正文；多文件不是事务快照，执行处置前复核实际版本。
 
 hash 仅归一 CRLF 为 LF，保留其余内容。引用包含可解析的真实声明关系，代码示例不计入；锚点仅对实际读入正文核对，未知语法保持 not-checked。引用次数不等于实际阅读次数，也不证明质量或可删除。
